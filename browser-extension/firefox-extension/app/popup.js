@@ -61,6 +61,18 @@ class VideoPopup {
             window.close();
         });
 
+        // The page itself is the video (YouTube and the like): JDM reads the page, which is how those are downloaded.
+        document.getElementById('pageCardBtn').addEventListener('click', () => {
+            chrome.runtime.sendMessage({ type: "page-video" }, response => {
+                const result = !chrome.runtime.lastError && response ? response.result : "not-running";
+                if (result === "sent") {
+                    window.close();
+                } else {
+                    this.showCardNote(result);
+                }
+            });
+        });
+
         document.getElementById('clear').addEventListener('click', () => {
             chrome.runtime.sendMessage({ type: "clear" });
             window.close();
@@ -82,7 +94,9 @@ class VideoPopup {
             return;
         }
         document.getElementById("chk").checked = response.enabled === true;
-        document.getElementById("pageVideo").hidden = response.pageVideo !== true;
+        // On a video page the card above the list does the same job, so the footer entry steps aside.
+        document.getElementById("pageVideo").hidden = response.pageVideo !== true || response.videoPage === true;
+        this.renderCard(response);
 
         // Connected to an JDM older than the extension expects: suggest updating it.
         if (response.outdated) {
@@ -101,8 +115,32 @@ class VideoPopup {
         this.items = list;
         this.renderList(list);
 
-        document.getElementById('empty').hidden = list.length > 0;
+        document.getElementById('empty').hidden = list.length > 0 || response.videoPage === true;
         document.getElementById('actions').hidden = list.length === 0;
+    }
+
+    /** The "Video on this page" card: shown on the page of a single video, with its title and a Download button. */
+    renderCard(response) {
+        const card = document.getElementById("pageCard");
+        card.hidden = response.videoPage !== true;
+        if (card.hidden) {
+            return;
+        }
+        document.getElementById("pageCardTitle").textContent = response.pageTitle || "This video";
+        if (response.connected !== true) {
+            this.showCardNote("not-running");
+        } else if (response.pageVideo !== true) {
+            this.showCardNote("old");
+        }
+    }
+
+    /** Why Download did nothing, in words; the popup stays open so the note can be read. */
+    showCardNote(result) {
+        const note = document.getElementById("pageCardNote");
+        note.textContent = result === "old"
+            ? "This JDM cannot read pages yet. Update JDM, then try again."
+            : "JDM is not running. Start JDM, then press Download.";
+        note.hidden = false;
     }
 
     renderList(items) {

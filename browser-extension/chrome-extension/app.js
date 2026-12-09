@@ -2,6 +2,7 @@
 import Logger from './logger.js';
 import RequestWatcher from './request-watcher.js';
 import Connector from './connector.js';
+import { isVideoPage, cleanTitle } from './video-pages.js';
 
 const HOST_ORIGINS = ["*://*/*"];
 /** Opened once, on first install (not on updates): the next steps after adding the extension. */
@@ -581,6 +582,9 @@ export default class App {
                     this.activeTabId = tabId;
                     sendResponse({
                         pageVideo: this.pageVideo && !!(tabs && tabs[0] && this.isPageUrl(tabs[0].url)),
+                        // The tab shows one video (YouTube watch page and the like): the popup offers it as a download.
+                        videoPage: !!(tabs && tabs[0] && isVideoPage(tabs[0].url)),
+                        pageTitle: (tabs && tabs[0]) ? cleanTitle(tabs[0].title) : "",
                         enabled: this.isMonitoringEnabled(),
                         connected: this.connector.isConnected() === true,
                         outdated: this.connector.isConnected() === true && isOutdatedXdm(this.xdmVersion),
@@ -615,10 +619,19 @@ export default class App {
             this.openBulkPicker(request.tabId, "all");
         }
         else if (request.type === "page-video") {
-            // The tab's address is read here, not taken from the message: the popup is only a button.
-            chrome.tabs.query({ active: true, currentWindow: true }, tabs => {
-                tabs && tabs[0] && this.sendPageVideo(tabs[0].url);
-            });
+            // The tab's address is read here, not taken from the message: the popup and the player
+            // button are only buttons. A button inside the page names its own tab; the popup's is the active one.
+            const answer = tab => sendResponse({ result: this.requestPageVideo(tab && tab.url) });
+            if (sender && sender.tab) {
+                answer(sender.tab);
+            } else {
+                chrome.tabs.query({ active: true, currentWindow: true }, tabs => answer(tabs && tabs[0]));
+            }
+            return true;
+        }
+        else if (request.type === "player-button") {
+            // The button on YouTube's player: not wanted once the user switched browser monitoring off.
+            sendResponse({ show: this.userDisabled !== true });
         }
         else if (request.type === "bulk-status") {
             this.connector.tryConnect("bulk picker opened").then(() => {
@@ -655,6 +668,19 @@ export default class App {
         for (const id of PAGE_VIDEO_MENU_IDS) {
             chrome.contextMenus.update(id, { visible: supported }, () => void chrome.runtime.lastError);
         }
+    }
+
+    /**
+     * What a "Download" button does with [url]: "sent" when JDM took it, "not-running" when JDM is
+     * not there to take it, "old" when the JDM that is there cannot read pages.
+     */
+    requestPageVideo(url) {
+        if (this.connector.isConnected() !== true) {
+            // Look again right away: the button may have been pressed just after JDM was started.
+            this.connector.tryConnect("download pressed");
+            return "not-running";
+        }
+        return this.sendPageVideo(url) ? "sent" : "old";
     }
 
     /**

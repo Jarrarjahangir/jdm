@@ -1,0 +1,66 @@
+/*
+ * The "Download" button JDM adds to the YouTube player (player-button.js). Loaded as a stylesheet by
+ * the manifest rather than injected by the script, so the page's content security policy cannot block it.
+ * It shows with the player's own controls and fades out with them.
+ */
+#movie_player > #jdm-player-button {
+    position: absolute;
+    top: 14px;
+    left: 14px;
+    z-index: 71;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    height: 34px;
+    padding: 0 14px 0 11px;
+    border: 0;
+    border-radius: 17px;
+    background: #0a7c76;
+    color: #ffffff;
+    font: 600 13px/1 "YouTube Noto", Roboto, Arial, sans-serif;
+    letter-spacing: 0;
+    cursor: pointer;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 160ms cubic-bezier(0.23, 1, 0.32, 1), transform 120ms cubic-bezier(0.23, 1, 0.32, 1),
+        background-color 120ms ease;
+}
+
+#movie_player:not(.ytp-autohide) > #jdm-player-button,
+#movie_player > #jdm-player-button:focus-visible,
+#movie_player > #jdm-player-button.jdm-note {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+#movie_player > #jdm-player-button:hover {
+    background: #0e948c;
+}
+
+#movie_player > #jdm-player-button:active {
+    transform: scale(0.96);
+}
+
+#movie_player > #jdm-player-button:focus-visible {
+    outline: 2px solid #ffffff;
+    outline-offset: 2px;
+}
+
+#movie_player > #jdm-player-button svg {
+    flex: none;
+    width: 16px;
+    height: 16px;
+}
+
+/* No button over an ad, in the mini player or while the player is tiny (a preview, a thumbnail hover). */
+#movie_player.ad-showing > #jdm-player-button,
+#movie_player.ytp-small-mode > #jdm-player-button,
+#movie_player.ytp-miniplayer-ui > #jdm-player-button {
+    display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #movie_player > #jdm-player-button {
+        transition: none;
+    }
+}

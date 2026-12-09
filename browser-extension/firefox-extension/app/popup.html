@@ -27,6 +27,23 @@
     </div>
   </div>
 
+  <section class="page-video" id="pageCard" hidden>
+    <div class="page-video-body">
+      <span class="page-video-label">Video on this page</span>
+      <span class="page-video-title" id="pageCardTitle"></span>
+      <span class="page-video-note" id="pageCardNote" hidden></span>
+    </div>
+    <button class="primary-button" id="pageCardBtn" type="button">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M12 3v11" />
+        <path d="M7.5 10.5 12 15l4.5-4.5" />
+        <path d="M4 19h16" />
+      </svg>
+      Download
+    </button>
+  </section>
+
   <ul class="video-list" id="list"></ul>
 
   <div class="empty-state" id="empty" hidden>
@@ -36,7 +53,8 @@
       <path d="M10 9.5v5l4-2.5-4-2.5z" fill="currentColor" stroke="none" />
     </svg>
     <p>No videos detected on this page</p>
-    <p class="hint">Start playing a video and it will show up here.</p>
+    <p class="hint">Start playing a video and it will show up here. On a page where it does not, use
+      "Download video from this page" below.</p>
   </div>
 
   <div class="actions" id="actions" hidden>

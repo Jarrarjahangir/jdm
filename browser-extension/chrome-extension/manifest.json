@@ -9,7 +9,7 @@
         }
     },
     "manifest_version": 3,
-    "version": "3.7",
+    "version": "3.8",
     "description": "Send downloads, videos and page links from Chrome to JDM, Jarrar Download Manager. Works with JDM 1.0 and higher.",
     "homepage_url": "https://github.com/Jarrarjahangir/jdm",
     "minimum_chrome_version": "103",
@@ -39,6 +39,21 @@
             "description": "Download the video on this page with JDM"
         }
     },
+    "content_scripts": [
+        {
+            "matches": [
+                "*://www.youtube.com/*",
+                "*://m.youtube.com/*"
+            ],
+            "js": [
+                "player-button.js"
+            ],
+            "css": [
+                "player-button.css"
+            ],
+            "run_at": "document_idle"
+        }
+    ],
     "background": {
         "service_worker": "main.js",
         "type": "module"

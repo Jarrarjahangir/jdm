@@ -33,10 +33,13 @@ JDM must be installed and running. Then:
 ## Use
 
 - Downloads the browser would save are taken over by JDM (turn this off in the extension popup: **Browser monitoring**).
-- Videos on a page appear in the popup and in JDM's video list.
-- Right-click a page or a link → **Download video from this page with JDM** (or press `Alt+Shift+V`, or use the
-  toolbar button): JDM reads the page with yt-dlp and lists the available qualities. This is the way to save YouTube
-  videos.
+- Videos a page plays as a plain file or stream appear in the popup and in JDM's video list.
+- **YouTube, Vimeo, Dailymotion and Twitch** play through their own players, so there is no file to detect. On a
+  video page the popup shows a **Download** card with the video's title, and YouTube's player gets a **Download**
+  button (shown with the player controls). JDM reads the page with yt-dlp and lists the available qualities. The
+  first time, JDM offers to install yt-dlp and deno into its own tools folder.
+- On any other site: right-click a page or a link → **Download video from this page with JDM** (or press
+  `Alt+Shift+V`, or use the popup's footer entry).
 - Right-click → **Download all with JDM…** to pick links, images and media on a page in bulk.
 - If JDM is closed, the extension's error page offers to start it (`jdm://launch`).
 
@@ -45,4 +48,5 @@ JDM must be installed and running. Then:
 ```bash
 bash browser-extension/package-chrome.sh     # validates the manifest, writes browser-extension/build/JDM-Integration-Chrome-<ver>.zip
 bash browser-extension/package-firefox.sh    # lints with web-ext, writes browser-extension/build/JDM-Integration-Firefox-<ver>.zip
+node --test browser-extension/tests/video-pages.test.mjs   # which addresses count as a video page (mirrors the app's test)
 ```

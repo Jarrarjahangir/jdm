@@ -52,7 +52,7 @@ Add-on** (pick `manifest.json` inside it).
 | | |
 |---|---|
 | ⚡ **Faster downloads** | Segmented, multi-connection downloading that writes straight into the final file. |
-| 🔗 **Video from any page** | Right-click a page or link → *Download video from this page with JDM*, press `Alt+Shift+V`, or use the toolbar button. JDM reads the page with yt-dlp, lists the qualities and downloads them with its own engine. Works on YouTube and the other sites yt-dlp supports. A video-page link pasted into *New download* goes the same way. |
+| 🔗 **Video from any page** | On YouTube, Vimeo, Dailymotion and Twitch the extension's popup shows a **Download** card and YouTube's player gets a **Download** button. On any other site right-click a page or link → *Download video from this page with JDM* (or press `Alt+Shift+V`). JDM reads the page with yt-dlp, lists the qualities and downloads them with its own engine. A video-page link pasted into *New download* goes the same way. |
 | 🎬 **Stream grabber** | Detects `HLS` (`.m3u8`) and `MPEG-DASH` (`.mpd`) streams, muxes them to MP4 without ffmpeg, and saves subtitle tracks as `.srt`. |
 | 🧲 **Torrents** | `.torrent` files, torrent links and magnet links, with file selection, seeding limits, DHT, PEX, UPnP/NAT-PMP and encryption. |
 | 🔁 **Resume anything** | Recovers from network drops, crashes and power loss; refreshes expired links without starting over. |
