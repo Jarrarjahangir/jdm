@@ -7,7 +7,9 @@ import xdm.app.ui.components.DestinationPicker
 import xdm.app.ui.screens.settings.count
 import xdm.app.ui.screens.settings.segmentsSpinner
 import xdm.app.utils.RemixIcon
+import xdm.app.utils.SingleWindows
 import xdm.app.utils.ScaledEmptyBorder
+import xdm.app.utils.bringToFront
 import xdm.app.utils.chooseFile
 import xdm.app.utils.createIcon
 import xdm.app.utils.dialogHeight
@@ -97,12 +99,15 @@ import javax.swing.event.DocumentListener
  * Nothing checks while the dialog is closed. "Check for updates" always asks GitHub. Updates are only
  * offered, never installed without the user's click.
  *
+ * [open] is how the browser extension's "Download video from this page" gets here: the page address is filled
+ * in and read as soon as the tools are known to be there, in a dialog that is already open too.
+ *
  * No site is named anywhere in this dialog. An independent frame like the stream dialog
  * (docs/windows-and-modality.md). Everything runs on the EDT except yt-dlp, the size probe and the
  * tool work, whose results are dropped when the inputs changed meanwhile ([generation]) or the
  * dialog closed.
  */
-class VideoDownloadDialog(private val near: Window?) : JFrame() {
+class VideoDownloadDialog(private val near: Window?, initialUrl: String? = null) : JFrame() {
     private val cards = CardLayout()
     private val cardPanel = JPanel(cards)
 
@@ -175,6 +180,12 @@ class VideoDownloadDialog(private val near: Window?) : JFrame() {
 
     /** Leave the tools page by itself once every tool is found; off once the user came back to it. */
     private var autoAdvance = true
+
+    /**
+     * The address in [txtUrl] came from the browser and is read as soon as every tool is found (they
+     * are looked up, or installed, first). Dropped when the user types another address.
+     */
+    private var pendingResolve = false
     private var page = PAGE_TOOLS
 
     private inner class ToolRow(val tool: ExternalTool) {
@@ -317,8 +328,13 @@ class VideoDownloadDialog(private val near: Window?) : JFrame() {
         picker.reset(null, null, null)
         spnSegments.count = AppContext.config.maxSegments
         clipboardUrl()?.let { txtUrl.text = it }
+        if (initialUrl != null) {
+            txtUrl.text = initialUrl
+            pendingResolve = true
+        }
         lblUrlStatus.text = text("VD_ENTER_URL")
         showPage(PAGE_TOOLS)
+        current = this
 
         val height = dialogHeight(DIALOG_HEIGHT)
         size = Dimension(DIALOG_WIDTH.px, height)
@@ -501,8 +517,26 @@ class VideoDownloadDialog(private val near: Window?) : JFrame() {
     }
 
     private fun urlChanged() {
+        pendingResolve = false
         lblUrlStatus.text = text("VD_ENTER_URL")
         updateButtons()
+    }
+
+    /**
+     * Switches an open dialog to [url] from the browser: whatever it was reading or showing is dropped
+     * and the new page is read, now or once the tools are found.
+     */
+    private fun loadUrl(url: String) {
+        stopResolving()
+        closePlaylist()
+        nameEdited = false
+        txtUrl.text = url
+        if (toolsReady()) {
+            showPage(PAGE_URL)
+            resolve()
+        } else {
+            pendingResolve = true
+        }
     }
 
     /** Whatever yt-dlp is doing for page 3 is no longer wanted. */
@@ -737,6 +771,10 @@ class VideoDownloadDialog(private val near: Window?) : JFrame() {
                     lblVersions.text = ExternalTool.entries.joinToString("  ·  ") { "${it.id} ${read[it] ?: "?"}" }
                     updateButtons()
                     if (page == PAGE_TOOLS && advance && toolsReady()) showPage(PAGE_URL)
+                    if (pendingResolve && toolsReady()) {
+                        pendingResolve = false
+                        resolve()
+                    }
                     if (!autoChecked) {
                         autoChecked = true
                         autoCheckUpdates()
@@ -914,6 +952,7 @@ class VideoDownloadDialog(private val near: Window?) : JFrame() {
 
     override fun dispose() {
         closed.set(true)
+        if (current === this) current = null
         closePlaylist()
         cancel.set(true)
         ytProcess.get()?.destroy()
@@ -973,6 +1012,24 @@ class VideoDownloadDialog(private val near: Window?) : JFrame() {
     }
 
     companion object {
+        /** The open dialog, if any: set where it is made, whoever made it. EDT only. */
+        private var current: VideoDownloadDialog? = null
+
+        /**
+         * Opens the dialog on [url] (a page address from the browser) and reads it. The dialog open
+         * already, from the menu or an earlier page, is switched to it instead of opening a second one.
+         * EDT only.
+         */
+        fun open(near: Window?, url: String) {
+            val open = current?.takeIf { it.isDisplayable }
+            if (open != null) {
+                open.loadUrl(url)
+                bringToFront(open)
+                return
+            }
+            SingleWindows.show(VideoDownloadDialog::class) { VideoDownloadDialog(near, url) }
+        }
+
         private const val PAGE_TOOLS = "tools"
         private const val PAGE_URL = "url"
         private const val PAGE_FORMATS = "formats"

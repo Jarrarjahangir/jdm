@@ -1,6 +1,5 @@
 "use strict";
 import Logger from './logger.js';
-import { isBlockedUrl } from './blocked-sites.js';
 
 // How long a watched request stays usable for a download that follows it. onDeterminingFilename
 // fires milliseconds after the response headers, so this only has to outlast a slow disk prompt.
@@ -174,11 +173,6 @@ export default class RequestWatcher {
             // The common case by far (every image, script, XHR, ...): nothing to keep or report.
             return;
         }
-        // YouTube is off limits (blocked-sites.js): anything a YouTube page or embedded player
-        // asked for. Neither cached nor reported, so the browser keeps it.
-        if (isBlockedUrl(res.url) || isBlockedUrl(req.initiator)) {
-            return;
-        }
         let data = this.createRequestData(req, res, null, null, req.tabId);
         if (candidate) {
             this.observe(data, req.originUrl);
@@ -191,11 +185,6 @@ export default class RequestWatcher {
         chrome.tabs.get(req.tabId, tab => {
             if (chrome.runtime.lastError || !tab) {
                 media && this.reportMedia(data, req.tabId);
-                return;
-            }
-            if (isBlockedUrl(tab.url)) {
-                // A request with no initiator (typed or bookmarked URL) made from a YouTube tab.
-                this.forget(data);
                 return;
             }
             data.tabTitle = tab.title;
@@ -310,15 +299,6 @@ export default class RequestWatcher {
         if (originUrl && originUrl !== data.url) {
             this.observed.delete(originUrl);
             this.observed.set(originUrl, data);
-        }
-    }
-
-    /** Drops a cached candidate again, under every URL it was stored under. */
-    forget(data) {
-        for (let [url, cached] of this.observed) {
-            if (cached === data) {
-                this.observed.delete(url);
-            }
         }
     }
 

@@ -5,10 +5,8 @@
  * ahead of the page's own scripts. Only what the two pages call is here, answering with demo data.
  */
 (function () {
-    // ?yt=1 on popup.html or bulk.html renders the YouTube (blocked-sites.js) state, for checking it.
-    const YT = /[?&]yt=1/.test(location.search);
     const DEMO_PAGE = "https://example.org/open-media/";
-    const TAB_URL = YT ? "https://www.youtube.com/watch?v=aqz-KE-bpKQ" : DEMO_PAGE;
+    const TAB_URL = DEMO_PAGE;
 
     const VIDEOS = [
         { id: 1, text: "Big Buck Bunny (2008) – Blender Open Movie.mp4", info: "[mp4] 1080p · 263.4 MB" },
@@ -44,7 +42,7 @@
             lastError: lastError,
             getURL: p => p,
             sendMessage(msg, cb) {
-                if (msg.type === "stat") return done(cb, { enabled: true, connected: true, blockedSite: YT, list: YT ? [] : VIDEOS });
+                if (msg.type === "stat") return done(cb, { enabled: true, connected: true, list: VIDEOS });
                 if (msg.type === "bulk-status") return done(cb, { connected: true, batch: true });
                 return done(cb, { ok: true, count: 0 });
             }

@@ -127,6 +127,7 @@ XDM 9 is a ground-up rewrite. Highlights:
 | ⚡ **Faster downloads** | Multi-connection segmented downloading to make the most of your bandwidth. |
 | 🧩 **Browser integration** | Works with Chrome, Firefox, Edge and other popular browsers: XDM takes over downloads from the browser automatically, so every file gets the speed boost without copying a link. |
 | 🎬 **Video grabber** | Detects and saves videos from streaming sites, including `HLS` (`.m3u8`) and `MPEG-DASH` (`.mpd`) streams, muxed to MP4 with no external tools. Pick a subtitle track and get it as an `.srt` file, timed to match the video. |
+| 🔗 **Video from any page** | Right-click a page or link → *Download video from this page with XDM* (or press `Alt+Shift+V`, or use the toolbar button) and XDM reads the page with yt-dlp, lists the qualities and downloads them with its own engine. Works for YouTube and the other sites yt-dlp supports. A video-page link typed or pasted into *New download* goes the same way. |
 | 🧲 **Torrents** | Download from `.torrent` files, torrent links and magnet links: choose which files to get, follow peers, trackers and progress per torrent, and seed with ratio and time limits. |
 | 🔁 **Resume anything** | Recovers downloads interrupted by network drops, crashes or power loss; refresh expired links without starting over. |
 | 📱 **Bulk social media downloads** | Save every video and image from a social media profile in a single click. Video and audio tracks are merged into ready-to-play MP4s, and ads are left out. |
@@ -148,6 +149,12 @@ XDM works with Chrome, Firefox, Edge, Opera, Vivaldi, Brave and other Chromium- 
 
 The extension forwards downloads and detected media to the running app over a local-only connection
 (`127.0.0.1:8597`); nothing leaves your machine.
+
+Sites whose players don't expose a file to capture (YouTube, for one) are handled by XDM's **Video download**:
+the extension's *Download video from this page* menu entry, toolbar button and `Alt+Shift+V` shortcut send only the
+page's address to the app, which opens Video download on it and lets yt-dlp read the page. The first time, XDM
+offers to install yt-dlp into its own tools folder. These entries appear once the extension is talking to an XDM
+that supports them.
 
 ## 🛠️ Building from source
 

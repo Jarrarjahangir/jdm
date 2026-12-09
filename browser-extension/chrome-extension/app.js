@@ -2,7 +2,6 @@
 import Logger from './logger.js';
 import RequestWatcher from './request-watcher.js';
 import Connector from './connector.js';
-import { isBlockedUrl, BLOCKED_MATCH_PATTERNS } from './blocked-sites.js';
 
 const HOST_ORIGINS = ["*://*/*"];
 /** Opened once, on first install (not on updates): the next steps after adding the extension. */
@@ -14,12 +13,11 @@ const OBSERVER_SCRIPT_ID = "xdm-rt-observer";
 /**
  * hls-hook.js (page world) and hls-relay.js (extension world): hand the HLS playlist text a player
  * received to RequestWatcher, so XDM need not fetch a playlist link that only works once. In every
- * frame of every page except the blocked sites, from document_start.
+ * frame of every page, from document_start.
  */
 const HLS_SCRIPTS = (() => {
     const common = {
         matches: ["http://*/*", "https://*/*"],
-        excludeMatches: BLOCKED_MATCH_PATTERNS,
         allFrames: true,
         runAt: "document_start",
         persistAcrossSessions: true
@@ -29,6 +27,9 @@ const HLS_SCRIPTS = (() => {
         Object.assign({ id: "xdm-hls-relay", js: ["hls-relay.js"] }, common)
     ];
 })();
+
+/** The context menu entries that ask XDM to download a page's video; see App.setPageVideo. */
+const PAGE_VIDEO_MENU_IDS = ["page-video", "link-video"];
 
 /** Oldest XDM this extension is meant for; older ones get a warning in the popup. */
 const MIN_XDM_VERSION = "9.0.9";
@@ -66,6 +67,9 @@ export default class App {
         this.appEnabled = false;
         // XDM's version from its last reply; empty from an XDM older than 9.0.9.
         this.xdmVersion = "";
+        // Whether that XDM takes a page address to download the video of (/page-video): the menu
+        // entries, the popup button and the shortcut offer it only then. An older XDM never says so.
+        this.pageVideo = false;
         // Whether the extension can see the network. Unknown until checked, and treated as withheld
         // until then: without it a download cannot be replayed, so it must be left to the browser.
         this.hostAccess = false;
@@ -145,6 +149,7 @@ export default class App {
         this.logger.log(msg);
         this.appEnabled = msg.enabled === true;
         this.xdmVersion = typeof msg.appVersion === "string" ? msg.appVersion : "";
+        this.setPageVideo(msg.pageVideo === true);
         this.fileExts = msg.fileExts || [];
         this.blockedHosts = msg.blockedHosts || [];
         this.videoList = msg.videoList || [];
@@ -529,11 +534,6 @@ export default class App {
     // For the context menu only: those links were never requested by the browser, so there is no
     // observed request to replay and the cookies have to be looked up instead.
     triggerDownload(url, file, referer, size, mime) {
-        // Nothing is taken from YouTube (blocked-sites.js), nor from a link on one of its pages.
-        if (isBlockedUrl(url) || isBlockedUrl(referer)) {
-            this.logger.log("Not sending a link from a blocked site: " + url);
-            return;
-        }
         chrome.cookies.getAll({ "url": url }, cookies => {
             let cookieStr = undefined;
             if (cookies) {
@@ -583,16 +583,14 @@ export default class App {
                 chrome.tabs.query({ active: true, currentWindow: true }, tabs => {
                     let tabId = (tabs && tabs[0]) ? tabs[0].id + "" : this.activeTabId;
                     this.activeTabId = tabId;
-                    // On YouTube the popup says XDM stays out, and offers no bulk picker.
-                    let blocked = !!(tabs && tabs[0] && isBlockedUrl(tabs[0].url));
                     sendResponse({
+                        pageVideo: this.pageVideo && !!(tabs && tabs[0] && this.isPageUrl(tabs[0].url)),
                         enabled: this.isMonitoringEnabled(),
                         connected: this.connector.isConnected() === true,
                         outdated: this.connector.isConnected() === true && isOutdatedXdm(this.xdmVersion),
                         xdmVersion: this.xdmVersion,
                         updateUrl: XDM_DOWNLOAD_URL,
-                        blockedSite: blocked,
-                        list: blocked ? [] : this.videosForTab(tabId)
+                        list: this.videosForTab(tabId)
                     });
                 });
             });
@@ -620,6 +618,12 @@ export default class App {
         else if (request.type === "bulk") {
             this.openBulkPicker(request.tabId, "all");
         }
+        else if (request.type === "page-video") {
+            // The tab's address is read here, not taken from the message: the popup is only a button.
+            chrome.tabs.query({ active: true, currentWindow: true }, tabs => {
+                tabs && tabs[0] && this.sendPageVideo(tabs[0].url);
+            });
+        }
         else if (request.type === "bulk-status") {
             this.connector.tryConnect("bulk picker opened").then(() => {
                 sendResponse({ connected: this.connector.isConnected() === true });
@@ -635,6 +639,41 @@ export default class App {
             this.sendBatch(request).then(sendResponse, err => sendResponse({ ok: false, error: err.message }));
             return true;
         }
+    }
+
+    /** Whether [url] is a page address (http or https) that XDM can be asked to find a video on. */
+    isPageUrl(url) {
+        return typeof url === "string" && /^https?:\/\/[^\s/]/i.test(url);
+    }
+
+    /**
+     * Shows or hides the "Download video from ..." menu entries as XDM's answer changes. They are
+     * created hidden (attachContextMenu) because XDM has not been asked yet when a restarted
+     * worker rebuilds the menu.
+     */
+    setPageVideo(supported) {
+        if (this.pageVideo === supported) {
+            return;
+        }
+        this.pageVideo = supported;
+        for (const id of PAGE_VIDEO_MENU_IDS) {
+            chrome.contextMenus.update(id, { visible: supported }, () => void chrome.runtime.lastError);
+        }
+    }
+
+    /**
+     * "Download video from this page": hands XDM the page's address. XDM opens its Video download
+     * dialog on it and has yt-dlp read the page, which is how YouTube and the other sites whose
+     * players do not offer a file to capture are downloaded. Nothing but the address is sent; the
+     * dialog's own download uses yt-dlp's cookies, not the browser's. Returns whether it was sent.
+     */
+    sendPageVideo(url) {
+        if (!this.pageVideo || !this.isPageUrl(url)) {
+            this.logger.log("Not sending a page to XDM: " + url);
+            return false;
+        }
+        this.connector.postMessage("/page-video", { url: url });
+        return true;
     }
 
     sendLinkToXDM(info, tab) {
@@ -671,6 +710,12 @@ export default class App {
         if (info.menuItemId == "download-image-link") {
             this.sendImageToXDM(info, tab);
         }
+        if (info.menuItemId == "page-video") {
+            this.sendPageVideo((tab && tab.url) || info.pageUrl);
+        }
+        if (info.menuItemId == "link-video") {
+            this.sendPageVideo(info.linkUrl);
+        }
         if (info.menuItemId == "bulk-page" && tab) {
             this.openBulkPicker(tab.id, "all");
         }
@@ -695,6 +740,21 @@ export default class App {
                 contexts: ["image"]
             });
 
+            // Hidden until XDM says it takes them (setPageVideo).
+            chrome.contextMenus.create({
+                id: 'page-video',
+                title: "Download video from this page with XDM",
+                contexts: ["page", "video", "frame"],
+                visible: this.pageVideo
+            });
+
+            chrome.contextMenus.create({
+                id: 'link-video',
+                title: "Download video from this link with XDM",
+                contexts: ["link"],
+                visible: this.pageVideo
+            });
+
             chrome.contextMenus.create({
                 id: 'bulk-page',
                 title: "Download all with XDM…",
@@ -712,6 +772,15 @@ export default class App {
     }
 
     onCommand(command, tab) {
+        if (command === "page-video") {
+            const send = t => t && this.sendPageVideo(t.url);
+            if (tab) {
+                send(tab);
+            } else {
+                chrome.tabs.query({ active: true, currentWindow: true }, tabs => send(tabs && tabs[0]));
+            }
+            return;
+        }
         if (command !== "open-bulk") {
             return;
         }

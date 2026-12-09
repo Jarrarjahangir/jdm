@@ -72,7 +72,7 @@ object BrowserIntegration {
         "safari-web-extension://"
     )
     private val stateChangingPaths =
-        setOf("/download", "/media", "/vid", "/batch", "/clear", "/clear-tab", "/tab-update", "/show", "/poll", "/preview")
+        setOf("/download", "/media", "/vid", "/batch", "/page-video", "/clear", "/clear-tab", "/tab-update", "/show", "/poll", "/preview")
 
     /** What [acquire] found when it tried to take ownership of [PORT]. */
     sealed interface Acquired {
@@ -207,6 +207,7 @@ object BrowserIntegration {
             when (context.requestPath) {
                 "/download" -> onDownloadMessage(context)
                 "/batch" -> onBatchMessage(context)
+                "/page-video" -> onPageVideoMessage(context)
                 "/media" -> onMediaMessage(context)
                 "/vid" -> onVideoDownloadMessage(context)
                 "/clear" -> CaptureContext.tracker.clear()
@@ -414,6 +415,23 @@ object BrowserIntegration {
         AppContext.app.showBatchDialog(request)
     }
 
+    /**
+     * The extension's "Download video from this page": a page address (YouTube, or any site yt-dlp
+     * reads) is opened in the Video download dialog and resolved there. Replies at once, with the usual sync.
+     */
+    private fun onPageVideoMessage(context: RequestContext) {
+        val msg = runCatching { decodeBody<PageVideoMessage>(context) }
+            .onFailure { Logger.error("INTEGRATION", "Invalid page-video message", it) }.getOrNull() ?: return
+        val url = toPageVideoUrl(msg)
+        if (url == null) {
+            Logger.info("INTEGRATION", "Ignored a page-video message without an http(s) link")
+            return
+        }
+        // The host only: the full link can carry tokens.
+        Logger.info("INTEGRATION", "Page video from ${runCatching { URL(url).host }.getOrDefault("?")}")
+        AppContext.app.showPageVideo(url)
+    }
+
     private fun onSyncMessage(context: RequestContext) {
         val data = ConfigDto(
             enabled = true,
@@ -477,6 +495,11 @@ data class ConfigDto(
      * old: it warns below its minimum version.
      */
     val appVersion: String = "",
+    /**
+     * Whether this XDM takes `POST /page-video` (the page's video through yt-dlp). The extension shows
+     * its "Download video from this page" entries only when it is true; an older XDM omits it.
+     */
+    val pageVideo: Boolean = true,
 )
 
 /** Body of a `/poll` request: who is asking, and what they have already seen. */
@@ -566,6 +589,27 @@ data class BatchMessageItem(
 
 /** The most links one batch takes, as the extension also enforces. */
 const val MAX_BATCH_ITEMS = 5000
+
+/** `POST /page-video` body: the page whose video the user asked for. */
+@Serializable
+data class PageVideoMessage(val url: String? = null)
+
+/** A page address longer than this is not a link a person opened; yt-dlp is not given it. */
+const val MAX_PAGE_VIDEO_URL_CHARS = 4096
+
+/**
+ * The page address to open the Video download dialog with, checked again rather than trusting the
+ * sender: one http(s) link with a host, no whitespace or control characters, at most
+ * [MAX_PAGE_VIDEO_URL_CHARS]. Null otherwise. The scheme matters beyond tidiness: yt-dlp also reads
+ * `file:` and other schemes, which a message from a browser must never reach.
+ */
+fun toPageVideoUrl(msg: PageVideoMessage): String? {
+    val url = msg.url?.trim()?.takeIf { it.isNotEmpty() && it.length <= MAX_PAGE_VIDEO_URL_CHARS } ?: return null
+    if (!url.startsWith("http://", ignoreCase = true) && !url.startsWith("https://", ignoreCase = true)) return null
+    if (url.any { it.isWhitespace() || it.isISOControl() }) return null
+    val host = runCatching { URL(url).host }.getOrNull()
+    return if (host.isNullOrEmpty()) null else url
+}
 
 /**
  * The dialog's view of a [BatchMessage], checked again rather than trusting the sender: http(s) links

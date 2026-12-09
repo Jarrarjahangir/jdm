@@ -5,6 +5,7 @@ import xdm.app.OS
 import xdm.core.util.Logger
 import java.awt.Desktop
 import java.net.URI
+import java.util.Locale
 import java.util.concurrent.TimeUnit
 import kotlin.concurrent.thread
 
@@ -20,6 +21,37 @@ const val UPDATE_CHECK_PAGE_URL = "https://subhra74.github.io/xdm/update-checker
  * and refuses working links, e.g. with `[` or `]` in the file name.
  */
 fun validateURL(url: String): Boolean = url.toHttpUrlOrNull() != null
+
+private val SHORT_VIDEO_PATH = Regex("^/(shorts|live|embed|v)/[^/]+")
+private val VIMEO_VIDEO_PATH = Regex("^/(video/)?\\d+")
+private val TWITCH_VIDEO_PATH = Regex("^/videos/\\d+")
+
+/**
+ * Whether [url] is the web page of one video (or playlist) on a site whose pages yt-dlp turns into
+ * downloadable formats, rather than a file. Fetched over plain HTTP such a link only saves the
+ * page's HTML, so "New download" hands it to Video download instead. Deliberately narrow: only
+ * address shapes that are unmistakably a video page, so that no ordinary file link is ever taken
+ * for one. Any other site is still reachable through Video download from the menu.
+ */
+fun isVideoPageUrl(url: String): Boolean {
+    val u = url.trim().toHttpUrlOrNull() ?: return false
+    val host = u.host.lowercase(Locale.ROOT)
+    fun on(domain: String) = host == domain || host.endsWith(".$domain")
+    val path = u.encodedPath
+    return when {
+        host == "youtu.be" -> path.length > 1
+        on("youtube.com") -> when (path) {
+            "/watch" -> !u.queryParameter("v").isNullOrEmpty()
+            "/playlist" -> !u.queryParameter("list").isNullOrEmpty()
+            else -> SHORT_VIDEO_PATH.containsMatchIn(path)
+        }
+        on("youtube-nocookie.com") -> path.startsWith("/embed/") && path.length > "/embed/".length
+        on("vimeo.com") -> VIMEO_VIDEO_PATH.containsMatchIn(path)
+        on("dailymotion.com") -> path.startsWith("/video/") && path.length > "/video/".length
+        on("twitch.tv") -> TWITCH_VIDEO_PATH.containsMatchIn(path)
+        else -> false
+    }
+}
 
 /**
  * Opens [url] in the default browser. Runs on its own thread: `Desktop.browse` can block for a moment

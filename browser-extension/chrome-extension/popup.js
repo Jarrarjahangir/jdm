@@ -55,6 +55,12 @@ class VideoPopup {
             });
         });
 
+        // XDM reads the page itself (yt-dlp): YouTube and other sites that have no file to capture.
+        document.getElementById('pageVideo').addEventListener('click', () => {
+            chrome.runtime.sendMessage({ type: "page-video" });
+            window.close();
+        });
+
         document.getElementById('clear').addEventListener('click', () => {
             chrome.runtime.sendMessage({ type: "clear" });
             window.close();
@@ -76,6 +82,7 @@ class VideoPopup {
             return;
         }
         document.getElementById("chk").checked = response.enabled === true;
+        document.getElementById("pageVideo").hidden = response.pageVideo !== true;
 
         // Connected to an XDM older than the extension expects: suggest updating it.
         if (response.outdated) {
@@ -88,14 +95,6 @@ class VideoPopup {
             document.getElementById("outdated").hidden = false;
             // An older XDM has no previews to offer.
             document.getElementById("previewsToggle").hidden = true;
-        }
-
-        // YouTube (blocked-sites.js): nothing is captured there, so explain that instead of
-        // inviting the user to play a video, and offer no bulk picker.
-        if (response.blockedSite) {
-            document.getElementById('blockedSite').hidden = false;
-            document.getElementById('bulk').disabled = true;
-            return;
         }
 
         const list = response.list || [];

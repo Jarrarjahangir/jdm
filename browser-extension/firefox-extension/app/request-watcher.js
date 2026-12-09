@@ -170,13 +170,6 @@ class RequestWatcher {
             // The common case by far (every image, script, XHR, ...): nothing to report.
             return;
         }
-        // YouTube is off limits (blocked-sites.js): anything a YouTube page or embedded player asked
-        // for. Neither taken over nor reported, so the browser keeps it. originUrl here is Firefox's
-        // own (what triggered the request); req.originUrl is where a redirect chain started.
-        if (isBlockedUrl(res.url) || isBlockedUrl(res.originUrl) || isBlockedUrl(res.documentUrl)
-            || (res.frameAncestors || []).some(f => isBlockedUrl(f.url))) {
-            return;
-        }
         let data = this.createRequestData(req, res, null, null, req.tabId);
         if (req.originUrl && req.originUrl !== data.url) {
             data.sourceUrl = req.originUrl;
@@ -194,10 +187,6 @@ class RequestWatcher {
             }
             chrome.tabs.get(req.tabId, tab => {
                 if (!chrome.runtime.lastError && tab) {
-                    // A request with nothing to tell where it came from, made in a YouTube tab.
-                    if (isBlockedUrl(tab.url) && !data.download) {
-                        return;
-                    }
                     data.tabTitle = tab.title;
                     data.tabUrl = tab.url;
                 }

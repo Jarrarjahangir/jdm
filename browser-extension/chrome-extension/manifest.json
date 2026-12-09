@@ -9,7 +9,7 @@
         }
     },
     "manifest_version": 3,
-    "version": "3.6",
+    "version": "3.7",
     "description": "Send downloads, videos and page links from Chrome to Xtreme Download Manager (XDM). Works with XDM 9.0 and higher.",
     "homepage_url": "https://github.com/subhra74/xdm",
     "minimum_chrome_version": "103",
@@ -31,6 +31,12 @@
                 "default": "Alt+Shift+D"
             },
             "description": "Grab all links for this page with XDM"
+        },
+        "page-video": {
+            "suggested_key": {
+                "default": "Alt+Shift+V"
+            },
+            "description": "Download the video on this page with XDM"
         }
     },
     "background": {

@@ -25,9 +25,9 @@ reads, where that data goes, and what it keeps.
 | The text of HLS video playlists (`.m3u8` files) a page's video player loads, up to 256 KB each | While browser monitoring is on | Some video sites let a playlist link be used only once, so XDM cannot fetch it again; with the text the player received, XDM can still list the video's qualities. Nothing else in the page's network traffic is read |
 | Cookies for the site of a download | Same, or when you choose "Download with XDM" or the bulk picker | Many sites only serve a file to a signed-in visitor; XDM needs the same cookies to fetch it |
 | Links, images and media addresses on a page, and the page title | Only when you open the bulk picker ("Download all with XDM…") on that page | To list them so you can choose which ones to download |
+| The address of the page (or of a link) | Only when you choose "Download video from this page with XDM" (menu, toolbar button or Alt+Shift+V) | XDM opens its video download window on that address and reads the page itself to list the qualities available. Nothing else from the page is sent |
 
 The extension does not read form contents, passwords, keystrokes, or the text of the pages you visit.
-On YouTube (youtube.com, youtu.be and related domains) the extension captures nothing and sends nothing to XDM.
 
 ## Where the data goes
 

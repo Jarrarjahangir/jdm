@@ -18,6 +18,7 @@ import xdm.app.torrent.TorrentLinkFetcher
 import xdm.app.ui.components.AppMenuHandler
 import xdm.app.ui.screens.TorrentProgressWindow
 import xdm.app.ui.screens.TorrentPropertiesWindow
+import xdm.app.ui.screens.VideoDownloadDialog
 import xdm.app.ui.screens.RefreshLinkWindow
 import xdm.app.ui.screens.ScheduleWindow
 import xdm.app.utils.SingleWindows
@@ -132,6 +133,9 @@ interface IAppInstance {
 
     /** Opens the batch dialog for links sent by the browser's "Download all". */
     fun showBatchDialog(request: BatchRequest)
+
+    /** Opens the Video download dialog on [url], a page the browser's "Download video from this page" sent, and reads it. */
+    fun showPageVideo(url: String)
 
     /** Opens Add torrent with [source] (a magnet link or a .torrent path) filled in; the OS handed it to XDM. */
     fun openTorrent(source: String)
@@ -570,5 +574,9 @@ class AppInstance : IAppInstance {
         runOnUIThread {
             BatchDownloadDialog(mainWindowOnScreen(), request).isVisible = true
         }
+    }
+
+    override fun showPageVideo(url: String) {
+        runOnUIThread { VideoDownloadDialog.open(mainWindowOnScreen(), url) }
     }
 }

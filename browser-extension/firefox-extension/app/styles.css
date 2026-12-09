@@ -368,6 +368,11 @@ body {
     font-size: 13px;
 }
 
+/* display: block above would otherwise win over the hidden attribute. */
+.footer-action[hidden] {
+    display: none;
+}
+
 /* ---- toggle ------------------------------------------------------------ */
 
 .toggle {

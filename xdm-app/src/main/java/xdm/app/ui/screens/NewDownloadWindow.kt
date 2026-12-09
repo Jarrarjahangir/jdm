@@ -16,6 +16,8 @@ import xdm.app.utils.RemixIcon
 import xdm.app.utils.ScaledEmptyBorder
 import xdm.app.utils.createIcon
 import xdm.app.utils.getClipBoardText
+import xdm.app.utils.isVideoPageUrl
+import xdm.app.utils.mainWindowOnScreen
 import xdm.app.utils.px
 import xdm.app.utils.sameWidth
 import xdm.app.utils.scaledInsets
@@ -298,8 +300,24 @@ class NewDownloadWindow : JDialog(null as Window?) {
     //    AppContext.INSTANCE.getDownloader().startDownload(source, true, -1);
     //    dispose();
     //  }
+    /**
+     * An address typed or pasted by hand that is a video's web page (YouTube and the like): over plain
+     * HTTP it would save the page's HTML, so it goes to Video download, which reads it with yt-dlp.
+     * A download the browser handed over is never redirected. Returns true when it was, and this
+     * window is closed.
+     */
+    private fun handedToVideoDownload(): Boolean {
+        if (taskInfo != null) return false
+        val url = txtUrl.text.trim()
+        if (!isVideoPageUrl(url)) return false
+        VideoDownloadDialog.open(mainWindowOnScreen(), url)
+        dispose()
+        return true
+    }
+
     /** Registers the download, started right away when [now] is set and left paused otherwise. */
     private fun addDownload(now: Boolean) {
+        if (handedToVideoDownload()) return
         if (!confirmNotDuplicate()) return
         if (createDownload(now) != null) dispose()
     }
@@ -404,6 +422,7 @@ class NewDownloadWindow : JDialog(null as Window?) {
      * on to [scheduleDownload], no leaves the download paused until it is started by hand.
      */
     private fun downloadLater() {
+        if (handedToVideoDownload()) return
         if (!confirmNotDuplicate()) return
         when (
             JOptionPane.showConfirmDialog(

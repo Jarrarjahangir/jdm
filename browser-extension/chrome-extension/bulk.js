@@ -1,7 +1,6 @@
 "use strict";
 import { collectPage } from './collector.js';
 import { CATEGORIES, classify, compileFilter } from './classify.js';
-import { isBlockedUrl } from './blocked-sites.js';
 
 /**
  * The bulk download picker: one window per tab, opened from the popup, the context menu or the
@@ -51,9 +50,7 @@ const state = {
     pageUrl: "",
     pageTitle: "",
     anchor: -1,
-    scanning: false,
-    /** The tab is on a site the extension never reads (blocked-sites.js). */
-    blocked: false
+    scanning: false
 };
 
 const $ = id => document.getElementById(id);
@@ -243,10 +240,6 @@ async function scan() {
             return;
         }
         showPage(tab.title, tab.url);
-        if (isBlockedUrl(tab.url)) {
-            showBlockedSite();
-            return;
-        }
 
         let result;
         try {
@@ -317,10 +310,6 @@ async function reloadAndCapture() {
     let pattern;
     try {
         const tab = await chrome.tabs.get(tabId);
-        if (isBlockedUrl(tab.url)) {
-            showBlockedSite();
-            return;
-        }
         const u = new URL(tab.url);
         pattern = u.protocol + "//" + u.hostname + "/*";
     } catch (e) {
@@ -690,8 +679,8 @@ function setBusy(text) {
 
 function clearBusy() {
     $("busy").hidden = true;
-    $("rescan").disabled = state.blocked;
-    $("reloadCapture").disabled = state.blocked;
+    $("rescan").disabled = false;
+    $("reloadCapture").disabled = false;
 }
 
 function showBanner(text, offerReload) {
@@ -703,12 +692,6 @@ function showBanner(text, offerReload) {
 
 function hideBanner() {
     $("banner").hidden = true;
-}
-
-/** The page is one the extension never reads (blocked-sites.js). Rescanning won't change that. */
-function showBlockedSite() {
-    state.blocked = true;
-    showFatal("XDM doesn't download from YouTube. Links and videos on this site are left to the browser.");
 }
 
 function showFatal(text) {

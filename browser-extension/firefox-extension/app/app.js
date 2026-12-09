@@ -6,6 +6,9 @@ const MAX_BATCH_ITEMS = 5000;
 /** Opened once, on first install (not on updates): the next steps after adding the extension. */
 const WELCOME_URL = "https://xtremedownloadmanager.com/extension/welcome/?utm_source=extension";
 
+/** The context menu entries that ask XDM to download a page's video; see App.setPageVideo. */
+const PAGE_VIDEO_MENU_IDS = ["page-video", "link-video"];
+
 /** Oldest XDM this extension is meant for; older ones get a warning in the popup. */
 const MIN_XDM_VERSION = "9.0.9";
 /** Where the popup's warning sends the user for a newer XDM. */
@@ -43,6 +46,9 @@ class App {
         this.appEnabled = false;
         // XDM's version from its last reply; empty from an XDM older than 9.0.9.
         this.xdmVersion = "";
+        // Whether that XDM takes a page address to download the video of (/page-video): the menu
+        // entries, the popup button and the shortcut offer it only then. An older XDM never says so.
+        this.pageVideo = false;
         this.onTabUpdateCallback = this.onTabUpdate.bind(this);
         this.activeTabId = -1;
         // Tabs given a badge of their own (updateBadges), so they can be cleared once their videos are gone.
@@ -66,6 +72,7 @@ class App {
         this.logger.log(msg);
         this.appEnabled = msg.enabled === true;
         this.xdmVersion = typeof msg.appVersion === "string" ? msg.appVersion : "";
+        this.setPageVideo(msg.pageVideo === true);
         this.fileExts = msg.fileExts || [];
         this.blockedHosts = msg.blockedHosts || [];
         this.videoList = msg.videoList || [];
@@ -373,11 +380,6 @@ class App {
     // For the context menu only: those links were never requested by the browser, so there is no
     // observed request to replay and the cookies have to be looked up instead.
     triggerDownload(url, file, referer, size, mime) {
-        // Nothing is taken from YouTube (blocked-sites.js), nor from a link on one of its pages.
-        if (isBlockedUrl(url) || isBlockedUrl(referer)) {
-            this.logger.log("Not sending a link from a blocked site: " + url);
-            return;
-        }
         chrome.cookies.getAll({ "url": url }, cookies => {
             let cookieStr = undefined;
             if (cookies) {
@@ -425,16 +427,14 @@ class App {
                 chrome.tabs.query({ active: true, currentWindow: true }, tabs => {
                     let tabId = (tabs && tabs[0]) ? tabs[0].id + "" : this.activeTabId;
                     this.activeTabId = tabId;
-                    // On YouTube the popup says XDM stays out, and offers no bulk picker.
-                    let blocked = !!(tabs && tabs[0] && isBlockedUrl(tabs[0].url));
                     sendResponse({
+                        pageVideo: this.pageVideo && !!(tabs && tabs[0] && this.isPageUrl(tabs[0].url)),
                         enabled: this.isMonitoringEnabled(),
                         connected: this.connector.isConnected() === true,
                         outdated: this.connector.isConnected() === true && isOutdatedXdm(this.xdmVersion),
                         xdmVersion: this.xdmVersion,
                         updateUrl: XDM_DOWNLOAD_URL,
-                        blockedSite: blocked,
-                        list: blocked ? [] : this.videosForTab(tabId)
+                        list: this.videosForTab(tabId)
                     });
                 });
             });
@@ -461,6 +461,12 @@ class App {
         else if (request.type === "bulk") {
             this.openBulkPicker(request.tabId, "all");
         }
+        else if (request.type === "page-video") {
+            // The tab's address is read here, not taken from the message: the popup is only a button.
+            chrome.tabs.query({ active: true, currentWindow: true }, tabs => {
+                tabs && tabs[0] && this.sendPageVideo(tabs[0].url);
+            });
+        }
         else if (request.type === "bulk-status") {
             this.connector.tryConnect("bulk picker opened").then(() => {
                 sendResponse({ connected: this.connector.isConnected() === true });
@@ -471,6 +477,40 @@ class App {
             this.sendBatch(request).then(sendResponse, err => sendResponse({ ok: false, error: err.message }));
             return true;
         }
+    }
+
+    /** Whether [url] is a page address (http or https) that XDM can be asked to find a video on. */
+    isPageUrl(url) {
+        return typeof url === "string" && /^https?:\/\/[^\s/]/i.test(url);
+    }
+
+    /**
+     * Shows or hides the "Download video from ..." menu entries as XDM's answer changes. They are
+     * created hidden (attachContextMenu) because XDM has not been asked yet when they are made.
+     */
+    setPageVideo(supported) {
+        if (this.pageVideo === supported) {
+            return;
+        }
+        this.pageVideo = supported;
+        for (const id of PAGE_VIDEO_MENU_IDS) {
+            browser.menus.update(id, { visible: supported }).catch(() => { });
+        }
+    }
+
+    /**
+     * "Download video from this page": hands XDM the page's address. XDM opens its Video download
+     * dialog on it and has yt-dlp read the page, which is how YouTube and the other sites whose
+     * players do not offer a file to capture are downloaded. Nothing but the address is sent; the
+     * dialog's own download uses yt-dlp's cookies, not the browser's. Returns whether it was sent.
+     */
+    sendPageVideo(url) {
+        if (!this.pageVideo || !this.isPageUrl(url)) {
+            this.logger.log("Not sending a page to XDM: " + url);
+            return false;
+        }
+        this.connector.postMessage("/page-video", { url: url });
+        return true;
     }
 
     sendLinkToXDM(info, tab) {
@@ -507,6 +547,12 @@ class App {
         if (info.menuItemId == "download-image-link") {
             this.sendImageToXDM(info, tab);
         }
+        if (info.menuItemId == "page-video") {
+            this.sendPageVideo((tab && tab.url) || info.pageUrl);
+        }
+        if (info.menuItemId == "link-video") {
+            this.sendPageVideo(info.linkUrl);
+        }
         if (info.menuItemId == "bulk-page" && tab) {
             this.openBulkPicker(tab.id, "all");
         }
@@ -528,6 +574,21 @@ class App {
             contexts: ["image"]
         });
 
+        // Hidden until XDM says it takes them (setPageVideo).
+        browser.menus.create({
+            id: 'page-video',
+            title: "Download video from this page with XDM",
+            contexts: ["page", "video", "frame"],
+            visible: this.pageVideo
+        });
+
+        browser.menus.create({
+            id: 'link-video',
+            title: "Download video from this link with XDM",
+            contexts: ["link"],
+            visible: this.pageVideo
+        });
+
         browser.menus.create({
             id: 'bulk-page',
             title: "Download all with XDM…",
@@ -544,6 +605,16 @@ class App {
     }
 
     onCommand(command, tab) {
+        if (command === "page-video") {
+            const send = t => t && this.sendPageVideo(t.url);
+            // Older Firefox versions call the listener without the tab.
+            if (tab) {
+                send(tab);
+            } else {
+                chrome.tabs.query({ active: true, currentWindow: true }, tabs => send(tabs && tabs[0]));
+            }
+            return;
+        }
         if (command !== "open-bulk") {
             return;
         }

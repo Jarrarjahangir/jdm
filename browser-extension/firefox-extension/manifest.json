@@ -9,7 +9,7 @@
         }
     },
     "manifest_version": 2,
-    "version": "1.2",
+    "version": "1.3",
     "description": "Send downloads, videos and page links from Firefox to Xtreme Download Manager (XDM). Works with XDM 9.0 and higher.",
     "homepage_url": "https://github.com/subhra74/xdm",
     "permissions": [
@@ -27,6 +27,12 @@
                 "default": "Alt+Shift+D"
             },
             "description": "Grab all links for this page with XDM"
+        },
+        "page-video": {
+            "suggested_key": {
+                "default": "Alt+Shift+V"
+            },
+            "description": "Download the video on this page with XDM"
         }
     },
     "background": {
