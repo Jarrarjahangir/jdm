@@ -1,164 +1,80 @@
 <p align="center">
-  <img src="xdm-app/src/main/resources/images/xdm-logo-256.png" height="120" alt="XDM logo"/>
+  <img src="xdm-app/src/main/resources/images/jdm-logo-256.png" height="120" alt="JDM logo"/>
 </p>
 
-<h1 align="center">Xtreme Download Manager</h1>
+<h1 align="center">JDM — Jarrar Download Manager</h1>
 
 <p align="center">
   <b>Fast, resumable downloads, torrents and one-click video grabbing — right from your browser.</b>
 </p>
 
 <p align="center">
-  <a href="https://github.com/subhra74/xdm/releases"><img src="https://img.shields.io/github/downloads/subhra74/xdm/total.svg?style=flat-square&label=downloads" alt="Total downloads"/></a>
-  <a href="https://github.com/subhra74/xdm/releases/latest"><img src="https://img.shields.io/github/v/release/subhra74/xdm?style=flat-square" alt="Latest release"/></a>
-  <img src="https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-blue?style=flat-square" alt="Platforms"/>
-  <img src="https://img.shields.io/badge/status-active%20development-brightgreen?style=flat-square" alt="Active development"/>
+  <a href="../../releases/latest"><img src="https://img.shields.io/github/v/release/Jarrarjahangir/jdm?style=flat-square" alt="Latest release"/></a>
+  <img src="https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-0A7C76?style=flat-square" alt="Platforms"/>
+  <img src="https://img.shields.io/badge/license-GPL--3.0-E8A010?style=flat-square" alt="GPL-3.0"/>
 </p>
 
-<p align="center">
-  <a href="https://xtremedownloadmanager.com/">Homepage</a> ·
-  <a href="https://xtremedownloadmanager.com/#downloads">Download</a> ·
-  <a href="#-features">Features</a> ·
-  <a href="#-browser-integration">Browser integration</a> ·
-  <a href="#-building-from-source">Build</a> ·
-  <a href="#-translations">Translations</a> ·
-  <a href="https://www.reddit.com/r/xtremedownloadmanager/">Reddit</a> ·
-  <a href="CODE_SIGNING_POLICY.md">Code signing policy</a>
-</p>
+**JDM** splits downloads across several connections, saves videos from streaming sites, downloads torrents and magnet
+links, and picks up broken downloads exactly where they left off. A companion browser extension hands downloads and
+detected videos straight to the app, so you never copy a link by hand.
 
-<p align="center">
-  <a href="https://xtremedownloadmanager.com/#downloads"><img src="docs/assets/download-button.svg" width="360" alt="Download XDM"/></a>
-</p>
+JDM is a fork of [Xtreme Download Manager](https://github.com/subhra74/xdm) by Subhra Das Gupta and contributors, with
+its own name, icon and interface, YouTube and other video pages unlocked, and a redesigned UI. See
+[What's different](#whats-different-from-xdm) and [License](#license).
 
-<p align="center">
-  <img src="screenshots/xdm-hero.webp" width="640" alt="Xtreme Download Manager"/>
-</p>
+## Install
 
-<p align="center">
-  <!-- <a href="https://www.youtube.com/watch?v=qrUUSFh3Xfg"><img src="docs/assets/xdm-quick-start-thumbnail.jpg" width="280" alt="Watch the XDM quick start guide on YouTube"/></a>
-  &nbsp; -->
-  <a href="https://www.youtube.com/watch?v=H_wdSvOBqKA&t=19s"><img src="docs/assets/xdm-quick-start-thumbnail.jpg" width="280" alt="Watch the XDM setup guide on YouTube"/></a>
-  &nbsp;
-  <a href="https://www.youtube.com/watch?v=WS0WH1BZ9xo"><img src="docs/assets/xdm-showcase-thumbnail.jpg" width="280" alt="Watch the top 3 XDM features on YouTube"/></a>
-  <!-- &nbsp;
-  <a href="https://www.youtube.com/watch?v=IJIxP7imtZ8"><img src="docs/assets/xdm-bulk-download-thumbnail.jpg" width="280" alt="Watch bulk social media video downloads with XDM on YouTube"/></a> -->
-  <br/>
-  <sub>
-  <!-- <b>Quick start guide</b> &nbsp;·&nbsp;  -->
-  <b>Setup guide</b> &nbsp;&nbsp;·&nbsp;&nbsp; <b>Top 3 features</b> 
-  <!-- &nbsp;·&nbsp;  -->
-  <!-- <b>Bulk social media downloads</b> -->
-  </sub>
-</p>
+Grab the file for your system from the [Releases page](../../releases/latest):
 
----
+| System | File | Notes |
+|---|---|---|
+| Windows 10/11 (64-bit) | `JDM-<version>.msi` | Per-user install, no administrator rights needed. A `…-windows-portable.zip` is there too. |
+| Linux (Debian, Ubuntu, Mint) | `jdm_<version>_amd64.deb` | `sudo apt install ./jdm_*.deb`. A `…-linux-x64-portable.tar.gz` is there too. |
+| macOS (Apple silicon) | `JDM-<version>-macos-arm64.dmg` | Not notarised: right-click the app → **Open** the first time. |
 
-**Xtreme Download Manager (XDM)** speeds up downloads by splitting them across multiple connections, saves videos
-from streaming sites, downloads torrents and magnet links, and picks up broken downloads exactly where they left off.
-A companion browser extension hands downloads and detected videos straight to the app, so you never have to copy a
-link by hand.
+Each installer carries its own Java runtime; nothing else to install.
 
-Wondering why you'd still want a download manager on a fast connection? Read
-[Why use a download manager in an age of fast internet?](docs/why-a-download-manager.md)
+### Browser extension (Chrome, Edge, Brave, Opera, Vivaldi)
 
-> [!NOTE]
-> As of 2026 XDM is being rebuilt and is in **active development**.
+The extension is not in the Chrome Web Store, so you load it once as an unpacked extension:
 
-> [!CAUTION]
-> **Download XDM only from official sources.** Get the official installers from the
-> [download page](https://xtremedownloadmanager.com/#downloads) on xtremedownloadmanager.com or GitHub releases. Copies offered by other websites,
-> mirrors or "download portals" may be outdated, bundled with adware, or tampered with.
+1. Download `JDM-Integration-Chrome-<version>.zip` (the version in the file name is the extension's own) from the same Releases page and **unzip it** somewhere permanent
+   (Chrome reads the folder every time it starts, so don't delete it).
+2. Open `chrome://extensions` and switch on **Developer mode** (top right).
+3. Click **Load unpacked** and pick the unzipped folder. The JDM icon appears in the toolbar; pin it.
+4. Start JDM. The extension talks to the app over `127.0.0.1:8697` and nothing leaves your machine.
 
-> [!WARNING]
-> **A note for contributors:** XDM is going through a major rewrite, and the code is being restructured often.
-> Pull requests made now may need a lot of rework, or no longer apply after the next round of changes. Please hold off
-> on code contributions until things settle down. Translations, bug reports and feature ideas are very welcome in the
-> meantime. Thank you for your patience and support!
+Firefox: `JDM-Integration-Firefox-<version>.zip` loads through `about:debugging` → **This Firefox** → **Load Temporary
+Add-on** (pick `manifest.json` inside it).
 
-## 📸 Screenshots
-
-| Main window | New download |
-|:---:|:---:|
-| ![XDM main window with the downloads list](screenshots/main-window.webp) | ![New download dialog](screenshots/new-download.webp) |
-| **Download progress** | **Download complete** |
-| ![Download progress window](screenshots/download-progress.webp) | ![Download complete window](screenshots/download-complete.webp) |
-| **Videos detected by the extension** | **Video download** |
-| ![Extension popup listing videos found on the page](screenshots/extension-video-list.webp) | ![New download dialog for a detected video](screenshots/video-download.webp) |
-| **Download all links on a page** | **Pick what to grab** |
-| ![Browser context menu with Download all with XDM](screenshots/download-all-menu.webp) | ![Bulk picker listing every link on the page by type](screenshots/bulk-picker.webp) |
-| **Batch download** | **HLS / DASH stream download** |
-| ![Batch download dialog: one batch or one download per link](screenshots/batch-download.webp) | ![Stream download dialog with format and audio track choice](screenshots/stream-download.webp) |
-
-## 🆕 What's new in XDM 9
-
-XDM 9 is a ground-up rewrite. Highlights:
-
-- **Writes straight to the final file:** HTTP downloads go directly into your download folder, with no temp copy
-  and no slow "assembling" step at the end. Large files finish the moment the last byte arrives.
-- **Better HLS and DASH:** more reliable stream detection, a choice of quality and audio track, and muxing to MP4
-  without ffmpeg. You can also grab subtitles as `.srt`, timed to match the video.
-- **Torrents:** open a `.torrent` file, a link to one, a magnet link or an info-hash, pick the files you want and
-  download them in order if you like. XDM keeps seeding until a ratio or time limit, and its BitTorrent settings
-  cover DHT, peer exchange, port forwarding (UPnP/NAT-PMP), encryption, speed limits and extra trackers. XDM can be
-  chosen as the app for magnet links and `.torrent` files.
-- **Bulk downloads:** right-click → *Download all with XDM* to grab every PDF, image or video on a page. You can
-  also save a social media profile's videos and images in one go, with video and audio merged into
-  ready-to-play MP4s.
-- **On the Chrome Web Store:** install the browser extension with one click.
-- **Modern UI:** a refreshed light and dark theme, runs natively on Wayland, a native macOS build
-  (Apple Silicon and Intel) and Windows on ARM64 support.
-- **Command-line mode:** `xdm-app --headless -o <folder> <url>` downloads HTTP, HLS, DASH and torrents (magnet links,
-  `.torrent` files and links) from a terminal, with a quality pick (`-q best|720p|audio`). It can run alongside
-  the app.
-- **Download categories:** rules sort each download into a category and folder. You can change the folder or
-  restart a download from the list.
-- **Disk errors never restart from zero:** a full disk or a missing folder stops the download and keeps its
-  progress.
-- **Checksum verification:** check a finished file's hash from the download-complete window or the download's
-  properties.
-- **Safer downloads:** finished files are marked as coming from the internet (Mark-of-the-Web on Windows,
-  quarantine on macOS), so SmartScreen and Gatekeeper still check them. You can turn this off in settings.
-- **NTLM authentication:** works with Windows/IIS servers and corporate proxies that require NTLM.
-
-## ✨ Features
+## Features
 
 | | |
 |---|---|
-| ⚡ **Faster downloads** | Multi-connection segmented downloading to make the most of your bandwidth. |
-| 🧩 **Browser integration** | Works with Chrome, Firefox, Edge and other popular browsers: XDM takes over downloads from the browser automatically, so every file gets the speed boost without copying a link. |
-| 🎬 **Video grabber** | Detects and saves videos from streaming sites, including `HLS` (`.m3u8`) and `MPEG-DASH` (`.mpd`) streams, muxed to MP4 with no external tools. Pick a subtitle track and get it as an `.srt` file, timed to match the video. |
-| 🔗 **Video from any page** | Right-click a page or link → *Download video from this page with XDM* (or press `Alt+Shift+V`, or use the toolbar button) and XDM reads the page with yt-dlp, lists the qualities and downloads them with its own engine. Works for YouTube and the other sites yt-dlp supports. A video-page link typed or pasted into *New download* goes the same way. |
-| 🧲 **Torrents** | Download from `.torrent` files, torrent links and magnet links: choose which files to get, follow peers, trackers and progress per torrent, and seed with ratio and time limits. |
-| 🔁 **Resume anything** | Recovers downloads interrupted by network drops, crashes or power loss; refresh expired links without starting over. |
-| 📱 **Bulk social media downloads** | Save every video and image from a social media profile in a single click. Video and audio tracks are merged into ready-to-play MP4s, and ads are left out. |
-| 📦 **Batch downloads** | Grab every PDF on a page or a whole gallery of HD wallpapers at once: right-click → *Download all with XDM*, filter by type, size or name, and save them all into a single folder. |
-| 🗓️ **Scheduler & queues** | Start and stop downloads on a schedule, limit parallel downloads, shut down when done. |
-| 📋 **Paste from clipboard** | Add one link or a whole list of links straight from the clipboard. |
-| 🌐 **Proxies & auth** | HTTP and SOCKS proxies, and server/proxy authentication. |
-| 🛡️ **Antivirus scan** | Optionally scan finished downloads with your antivirus. |
-| 🖥️ **Cross-platform** | Native-feeling app on Windows, macOS and Linux, with light and dark themes. |
+| ⚡ **Faster downloads** | Segmented, multi-connection downloading that writes straight into the final file. |
+| 🔗 **Video from any page** | Right-click a page or link → *Download video from this page with JDM*, press `Alt+Shift+V`, or use the toolbar button. JDM reads the page with yt-dlp, lists the qualities and downloads them with its own engine. Works on YouTube and the other sites yt-dlp supports. A video-page link pasted into *New download* goes the same way. |
+| 🎬 **Stream grabber** | Detects `HLS` (`.m3u8`) and `MPEG-DASH` (`.mpd`) streams, muxes them to MP4 without ffmpeg, and saves subtitle tracks as `.srt`. |
+| 🧲 **Torrents** | `.torrent` files, torrent links and magnet links, with file selection, seeding limits, DHT, PEX, UPnP/NAT-PMP and encryption. |
+| 🔁 **Resume anything** | Recovers from network drops, crashes and power loss; refreshes expired links without starting over. |
+| 📦 **Batch & bulk** | *Download all with JDM* grabs every PDF, image or video on a page; a pasted list of links becomes one batch. |
+| 🗓️ **Scheduler & queues** | Start and stop on a schedule, limit parallel downloads, shut down when done. |
+| 🌐 **Proxies & auth** | HTTP and SOCKS proxies, server and NTLM authentication. |
+| 🛡️ **Safer files** | Optional antivirus scan, checksum check, and the Mark-of-the-Web / quarantine flag on finished files. |
+| ⌨️ **Command line** | `JDM --headless -o <folder> <url>` downloads HTTP, HLS, DASH and torrents from a terminal. |
 
-## 🧩 Browser integration
+## What's different from XDM
 
-XDM works with Chrome, Firefox, Edge, Opera, Vivaldi, Brave and other Chromium- and Firefox-based browsers.
+- **A new name and look.** The "Lagoon" design: teal brand colour, saffron for everything that is live, one filled
+  primary button, hairline dividers, rounded tiles, light and dark themes. See [`tools/brand`](tools/brand) for the
+  icon generator.
+- **Video pages are no longer blocked.** The extension and the app no longer refuse YouTube; video pages go through
+  yt-dlp via the *Download video from this page* entry.
+- **Its own ports and ids.** The local extension port is `8697`, the URL scheme is `jdm://`, the data folder is
+  `jdm`, so JDM runs next to a normal XDM install without clashing with it.
 
-| Browser | Extension |
-|---|---|
-| <img src="https://img.shields.io/badge/Chrome-4285F4?style=flat-square&logo=googlechrome&logoColor=white" alt="Chrome"/> | [Install XDM for Chrome](https://xtremedownloadmanager.com/extension/chrome/?utm_source=xdm-app) |
-| <img src="https://img.shields.io/badge/Firefox-FF7139?style=flat-square&logo=firefoxbrowser&logoColor=white" alt="Firefox"/> | [Install XDM for Firefox](https://xtremedownloadmanager.com/extension/firefox/?utm_source=xdm-app) |
+## Build from source
 
-The extension forwards downloads and detected media to the running app over a local-only connection
-(`127.0.0.1:8597`); nothing leaves your machine.
-
-Sites whose players don't expose a file to capture (YouTube, for one) are handled by XDM's **Video download**:
-the extension's *Download video from this page* menu entry, toolbar button and `Alt+Shift+V` shortcut send only the
-page's address to the app, which opens Video download on it and lets yt-dlp read the page. The first time, XDM
-offers to install yt-dlp into its own tools folder. These entries appear once the extension is talking to an XDM
-that supports them.
-
-## 🛠️ Building from source
-
-**Requirements:** JDK 25 (configured as a [Maven toolchain](packaging/toolchains.sample.xml)) and Maven.
+**Requirements:** JDK 25 (set up as a [Maven toolchain](packaging/toolchains.sample.xml)) and Maven.
 
 ```bash
 # 1. Point Maven at your JDK 25
@@ -171,103 +87,50 @@ mvn -q -pl xdm-app -am package
 java -jar xdm-app/target/xdm-app.jar
 ```
 
+Tests are skipped by default; run them with `mvn -pl xdm-app -am package -DskipTests=false`.
+
+The installers are built by [`.github/workflows/installers.yml`](.github/workflows/installers.yml) (jpackage on
+Windows, Linux and macOS runners). Run it from the Actions tab, or push a tag such as `v1.0.0`, and it attaches every
+installer and both extension zips to a GitHub release.
+
 | Module | What it is |
 |---|---|
-| `xdm-core` | Download engine (HTTP, HLS, DASH, batch), no UI dependencies, JDK 8 compatible |
-| `xdm-app` | Swing desktop app (FlatLaf) and browser-integration server |
+| `xdm-core` | Download engine (HTTP, HLS, DASH, batch), no UI dependencies |
+| `xdm-capture` | Video and stream detection |
+| `xdm-manager` | Download manager and queue logic |
+| `xdm-app` | Swing desktop app (FlatLaf) and the browser-integration server |
 | `browser-extension` | Chrome and Firefox extensions |
 
-**Contributing?** Commits need a DCO sign-off (see [CONTRIBUTING.md](CONTRIBUTING.md)). Install the hook that adds
-it for you, once per clone. It signs with the `user.name` and `user.email` from your git config, and works with
-GitHub Desktop and other tools that have no sign-off option:
+## Uninstalling
 
-```bash
-# macOS / Linux
-cp .githooks/prepare-commit-msg .git/hooks/ && chmod +x .git/hooks/prepare-commit-msg
-```
-
-```bat
-:: Windows (Command Prompt)
-copy .githooks\prepare-commit-msg .git\hooks\
-```
-
-## 💬 Community & support
-
-Questions, tips or need help? Join the XDM community on Reddit:
-[r/xtremedownloadmanager](https://www.reddit.com/r/xtremedownloadmanager/). Bug reports and feature requests are welcome
-on [GitHub Issues](https://github.com/subhra74/xdm/issues).
-
-## 🌍 Translations
-
-Want XDM in your language? Translations are welcome. Translate in the browser on
-[Weblate](https://hosted.weblate.org/projects/xdm/), and preview your work in XDM before it ships. See
-[TRANSLATING.md](TRANSLATING.md).
-
-## 🗑️ Uninstalling
-
-- **Windows:** Settings → Apps → Installed apps → *Xtreme Download Manager* → Uninstall.
-- **macOS:** quit XDM, then drag `xdm-app` from Applications to the Trash.
-- **Linux:** `sudo apt remove xdm-app` (Debian/Ubuntu), `sudo dnf remove xdm-app` (Fedora) or
-  `sudo pacman -R xdm-app` (Arch).
+- **Windows:** Settings → Apps → Installed apps → *JDM* → Uninstall.
+- **macOS:** quit JDM, then drag it from Applications to the Trash.
+- **Linux:** `sudo apt remove jdm`.
 
 Uninstalling keeps your settings and download list. To remove them too, delete the data folder:
-`%LOCALAPPDATA%\xdm-app` (Windows), `~/Library/Application Support/xdm-app` (macOS) or
-`~/.local/share/xdm-app` (Linux).
+`%LOCALAPPDATA%\jdm` (Windows), `~/Library/Application Support/jdm` (macOS) or `~/.local/share/jdm` (Linux).
 
-## 🔏 Code signing policy
+## Privacy
 
-Free code signing provided by [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org).
-Who builds, reviews and approves signed releases: see the [code signing policy](CODE_SIGNING_POLICY.md).
+JDM has no accounts, analytics or tracking and keeps your data on your computer. See the [privacy policy](PRIVACY.md).
 
-## 🔒 Privacy
+## License
 
-XDM has no accounts, analytics or tracking, and keeps your data on your computer. See the [privacy policy](PRIVACY.md).
+JDM is free software under the [GNU General Public License v3.0](LICENSE), as a derivative of Xtreme Download Manager,
+Copyright © Subhra Das Gupta and contributors. The original copyright notices, the additional terms in
+[xdm-android/NOTICE](xdm-android/NOTICE) and the [XDM trademark policy](xdm-android/TRADEMARK.md) are kept: JDM is
+**not** the official XDM, is not affiliated with or endorsed by it, and uses none of its names or logos. The
+official project lives at <https://github.com/subhra74/xdm>.
 
-## 📄 License
+`xdm-core` versions up to 9.0.9 were released under the Apache License 2.0 (see [its NOTICE](xdm-core/NOTICE)).
 
-XDM is free software, licensed under the [GNU General Public License v3.0](LICENSE). XDM 8 and earlier were released
-under GPL v2.
+## Disclaimer
 
-The download engine ([`xdm-core`](xdm-core)), the modules shared with the Android app and the Android app itself
-([`xdm-android`](xdm-android)) are GPL v3 with the additional terms in [xdm-android/NOTICE](xdm-android/NOTICE). Those
-terms cover the XDM name and logo, and include an exception that lets only the official Android store builds (Google
-Play and similar stores) combine this code with proprietary components.
+JDM is a general-purpose download manager for lawful use only.
 
-**The F-Droid build and the APKs on GitHub releases are pure GPL v3:** they are built from this public source code
-alone and contain no proprietary components. The exception does not apply to them, nor to any build you make
-yourself from the source.
-
-`xdm-core` versions up to 9.0.9 were released under the Apache License 2.0 (see [its NOTICE](xdm-core/NOTICE)). The
-desktop app (`xdm-app`) and the browser extensions are under GPL v3.
-
-## ⭐ Star history
-
-<a href="https://star-history.com/#subhra74/xdm&Date">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=subhra74/xdm&type=Date&theme=dark" />
-    <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=subhra74/xdm&type=Date" />
-    <img alt="Star history chart" src="https://api.star-history.com/svg?repos=subhra74/xdm&type=Date" />
-  </picture>
-</a>
-
-## ⚖️ Disclaimer
-
-XDM is a general-purpose download manager intended for lawful use only.
-
-- XDM does not support DRM-protected content and does not circumvent DRM or any other technical protection measure.
-- Use XDM only to download content that you own or are authorized to download, in compliance with applicable laws
-  and the terms of service of the websites you use.
-- The XDM authors and contributors do not endorse, encourage, or condone copyright infringement or any other unlawful
-  use of this software.
-- XDM is provided "as is", without warranty of any kind, as set out in its [license](LICENSE). The authors and
-  contributors are not responsible or liable for how users use the software, or for any loss or damage arising from
-  its use.
-- XDM is not affiliated with, endorsed by, or sponsored by YouTube, Google, or any other website or service it may be
+- JDM does not support DRM-protected content and does not circumvent DRM or any other technical protection measure.
+- Download only content that you own or are authorised to download, in line with applicable laws and the terms of
+  service of the sites you use.
+- JDM is provided "as is", without warranty of any kind, as set out in its [license](LICENSE).
+- JDM is not affiliated with, endorsed by or sponsored by YouTube, Google or any other website or service it may be
   used with. All trademarks belong to their respective owners.
-
----
-
-<p align="center">
-  Made with ☕ by <a href="https://github.com/subhra74">subhra74</a> and contributors ·
-  <a href="https://xtremedownloadmanager.com/">xtremedownloadmanager.com</a>
-</p>

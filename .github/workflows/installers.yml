@@ -1,0 +1,325 @@
+name: Installers
+
+# Builds JDM's installers and the browser extension packages, each on its own runner, and (optionally) publishes
+# them as a GitHub release.
+#
+#   Windows   JDM-<v>.msi (per-user, no admin rights needed) and a portable zip
+#   Linux     jdm_<v>_amd64.deb and a portable tar.gz
+#   macOS     JDM-<v>.dmg (Apple silicon; unsigned: right-click > Open the first time)
+#   Browser   JDM-Integration-Chrome-<extension version>.zip (load unpacked, or drag onto chrome://extensions)
+#             JDM-Integration-Firefox-<extension version>.zip
+#
+# Run it from the Actions tab ("Run workflow"), or push a tag like v1.0.0. A tag push, or a manual run with
+# "release" ticked, creates (or updates) the GitHub release for that tag and attaches every file.
+
+on:
+  workflow_dispatch:
+    inputs:
+      release:
+        description: Publish a GitHub release from this run
+        type: boolean
+        default: true
+      tag:
+        description: Release tag (empty = v<version from app-version.json>)
+        type: string
+        default: ''
+  push:
+    tags: [ 'v*' ]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: installers-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # The runtime is linked from the runner's JDK 25 by jpackage. These modules are what the fat jar needs.
+  JDM_MODULES: java.se,jdk.unsupported,jdk.crypto.ec,jdk.zipfs,jdk.localedata
+  JDM_VENDOR: Jarrar Jahangir
+  JDM_COPYRIGHT: Copyright (C) 2026 Jarrar Jahangir. Based on Xtreme Download Manager, Copyright (C) 2013-2026 Subhra Das Gupta. GPL-3.0.
+
+jobs:
+  jar:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven
+
+      # The root pom selects the compiler via maven-toolchains-plugin (JDK 25): register the runner's JDK.
+      - name: Write Maven toolchains.xml
+        run: |
+          mkdir -p ~/.m2
+          cat > ~/.m2/toolchains.xml <<XML
+          <toolchains>
+            <toolchain>
+              <type>jdk</type>
+              <provides><version>25</version></provides>
+              <configuration><jdkHome>${JAVA_HOME}</jdkHome></configuration>
+            </toolchain>
+          </toolchains>
+          XML
+
+      - name: Build jar
+        run: mvn -B -q -pl xdm-app -am package
+
+      - name: Version
+        id: v
+        run: |
+          v=$(sed -n 's/.*"currentVersion": *"\([^"]*\)".*/\1/p' xdm-app/src/main/resources/app-version.json)
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+
+      # Both scripts lint the extension first (manifest, local scripts only, no remote code; web-ext for Firefox).
+      - name: Package the browser extensions
+        run: |
+          bash browser-extension/package-chrome.sh
+          bash browser-extension/package-firefox.sh
+          mkdir -p dist
+          cp browser-extension/build/*.zip dist/
+          ls -l dist
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: jdm-jar
+          path: xdm-app/target/xdm-app.jar
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: jdm-extensions
+          path: dist/*
+          if-no-files-found: error
+
+  windows:
+    needs: jar
+    runs-on: windows-latest
+    env:
+      VERSION: ${{ needs.jar.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: jdm-jar
+          path: input
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '25'
+
+      # jpackage builds the MSI with WiX 3. The runner image normally has it; install it when it does not.
+      - name: WiX Toolset
+        shell: pwsh
+        run: |
+          if (-not (Get-Command candle.exe -ErrorAction SilentlyContinue)) {
+            if (-not (Get-ChildItem 'C:\Program Files (x86)' -Filter 'WiX Toolset*' -Directory -ErrorAction SilentlyContinue)) {
+              choco install wixtoolset --no-progress -y
+            }
+            $wix = Get-ChildItem 'C:\Program Files (x86)' -Filter 'WiX Toolset*' -Directory | Select-Object -First 1
+            "$($wix.FullName)\bin" | Out-File -Append -Encoding ascii $env:GITHUB_PATH
+          }
+
+      # The native torrent library, pinned and hash-checked (packaging/torrent/binaries.lock).
+      - name: Torrent library
+        shell: bash
+        run: |
+          IFS='|' read -r plat file url sha < <(grep '^windows-x64|' packaging/torrent/binaries.lock)
+          curl -fsSL -o "input/$file" "$url"
+          echo "$sha  input/$file" | sha256sum -c -
+          echo "TORRENT_FILE=$file" >> "$GITHUB_ENV"
+
+      - name: Installer and portable zip
+        shell: bash
+        run: |
+          mkdir -p out
+          COMMON=(
+            --name JDM --app-version "$VERSION" --vendor "$JDM_VENDOR" --copyright "$JDM_COPYRIGHT"
+            --description "JDM, Jarrar Download Manager"
+            --input input --main-jar xdm-app.jar --main-class xdm.app.AppMain
+            --icon packaging/icons/jdm.ico
+            --add-modules "$JDM_MODULES"
+            --jlink-options "--strip-debug --no-header-files --no-man-pages"
+            --java-options "-Xms16m"
+            --java-options "-XX:MinHeapFreeRatio=1" --java-options "-XX:MaxHeapFreeRatio=5"
+            --java-options "-XX:SoftRefLRUPolicyMSPerMB=0" --java-options "-XX:-UsePerfData"
+            --java-options "-XX:+UseCompactObjectHeaders"
+            --java-options "--enable-native-access=ALL-UNNAMED"
+            --java-options "-Dxdm.torrent.library=\$APPDIR\\$TORRENT_FILE"
+          )
+          jpackage --type app-image --dest out/image "${COMMON[@]}"
+          jpackage --type msi --dest out \
+            --license-file LICENSE \
+            --win-per-user-install --win-menu --win-menu-group JDM --win-shortcut --win-dir-chooser \
+            --win-upgrade-uuid C4CDEE46-5D16-4FDD-9483-86AD830EDAC2 \
+            "${COMMON[@]}"
+          pwsh -NoProfile -Command "Compress-Archive -Path out/image/JDM -DestinationPath out/JDM-$VERSION-windows-portable.zip"
+          mv "out/JDM-$VERSION.msi" "out/JDM-$VERSION.msi" 2>/dev/null || true
+          ls -l out
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: jdm-windows
+          path: |
+            out/*.msi
+            out/*.zip
+          if-no-files-found: error
+
+  linux:
+    needs: jar
+    runs-on: ubuntu-latest
+    env:
+      VERSION: ${{ needs.jar.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: jdm-jar
+          path: input
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '25'
+
+      - name: Tools
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq fakeroot binutils
+
+      - name: Torrent library
+        run: |
+          IFS='|' read -r plat file url sha < <(grep '^linux-x64|' packaging/torrent/binaries.lock)
+          curl -fsSL -o "input/$file" "$url"
+          echo "$sha  input/$file" | sha256sum -c -
+          echo "TORRENT_FILE=$file" >> "$GITHUB_ENV"
+
+      - name: Package
+        run: |
+          mkdir -p out
+          COMMON=(
+            --name JDM --app-version "$VERSION" --vendor "$JDM_VENDOR" --copyright "$JDM_COPYRIGHT"
+            --description "JDM, Jarrar Download Manager"
+            --input input --main-jar xdm-app.jar --main-class xdm.app.AppMain
+            --icon packaging/icons/jdm-512.png
+            --add-modules "$JDM_MODULES"
+            --jlink-options "--strip-debug --no-header-files --no-man-pages"
+            --java-options "-Xms16m"
+            --java-options "-XX:MinHeapFreeRatio=1" --java-options "-XX:MaxHeapFreeRatio=5"
+            --java-options "-XX:SoftRefLRUPolicyMSPerMB=0" --java-options "-XX:-UsePerfData"
+            --java-options "-XX:+UseCompactObjectHeaders"
+            --java-options "--enable-native-access=ALL-UNNAMED"
+            --java-options "-Dxdm.torrent.library=\$APPDIR/$TORRENT_FILE"
+          )
+          jpackage --type app-image --dest out/image "${COMMON[@]}"
+          jpackage --type deb --dest out \
+            --license-file LICENSE \
+            --resource-dir packaging/linux \
+            --linux-package-name jdm --linux-shortcut --linux-menu-group "Network;FileTransfer;" \
+            --linux-app-category net \
+            --linux-deb-maintainer "jarrarjahangir@users.noreply.github.com" \
+            "${COMMON[@]}"
+          tar -C out/image -czf "out/JDM-$VERSION-linux-x64-portable.tar.gz" JDM
+          ls -l out
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: jdm-linux
+          path: |
+            out/*.deb
+            out/*.tar.gz
+          if-no-files-found: error
+
+  macos:
+    needs: jar
+    runs-on: macos-15
+    continue-on-error: true
+    env:
+      VERSION: ${{ needs.jar.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: jdm-jar
+          path: input
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '25'
+
+      - name: Torrent library
+        run: |
+          IFS='|' read -r plat file url sha < <(grep '^macos-arm64|' packaging/torrent/binaries.lock)
+          curl -fsSL -o "input/$file" "$url"
+          echo "$sha  input/$file" | shasum -a 256 -c -
+          echo "TORRENT_FILE=$file" >> "$GITHUB_ENV"
+
+      - name: App icon
+        run: |
+          set -e
+          s=packaging/icons; i=jdm.iconset; mkdir -p $i
+          for p in 16:16x16 32:16x16@2x 32:32x32 64:32x32@2x 128:128x128 256:128x128@2x 256:256x256 512:256x256@2x 512:512x512; do
+            sips -z "${p%%:*}" "${p%%:*}" xdm-app/src/main/resources/images/jdm-logo-512.png --out "$i/icon_${p#*:}.png" >/dev/null
+          done
+          cp $s/jdm-1024.png "$i/icon_512x512@2x.png"
+          iconutil -c icns $i -o packaging/icons/jdm.icns
+
+      - name: Package
+        run: |
+          mkdir -p out
+          jpackage --type dmg --dest out \
+            --name JDM --app-version "$VERSION" --vendor "$JDM_VENDOR" --copyright "$JDM_COPYRIGHT" \
+            --input input --main-jar xdm-app.jar --main-class xdm.app.AppMain \
+            --icon packaging/icons/jdm.icns --mac-package-name JDM \
+            --add-modules "$JDM_MODULES" \
+            --jlink-options "--strip-debug --no-header-files --no-man-pages" \
+            --java-options "-Xms16m" --java-options "-XX:+UseCompactObjectHeaders" \
+            --java-options "--enable-native-access=ALL-UNNAMED" \
+            --java-options "-Dxdm.torrent.library=\$APPDIR/$TORRENT_FILE"
+          mv "out/JDM-$VERSION.dmg" "out/JDM-$VERSION-macos-arm64.dmg"
+          ls -l out
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: jdm-macos
+          path: out/*.dmg
+          if-no-files-found: error
+
+  release:
+    needs: [ jar, windows, linux, macos ]
+    # macOS may fail without blocking: its dmg is added when it builds.
+    if: ${{ always() && needs.jar.result == 'success' && needs.windows.result == 'success' && needs.linux.result == 'success' && (github.event_name == 'push' || inputs.release) }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          path: assets
+          merge-multiple: true
+          pattern: jdm-*
+          # jdm-jar is not a deliverable; it is removed below.
+
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.jar.outputs.version }}
+        run: |
+          rm -f assets/xdm-app.jar
+          tag='${{ inputs.tag }}'
+          if [ "${{ github.event_name }}" = push ]; then tag="${GITHUB_REF_NAME}"; fi
+          [ -n "$tag" ] || tag="v$VERSION"
+          ls -l assets
+          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$tag" assets/* --clobber --repo "$GITHUB_REPOSITORY"
+          else
+            gh release create "$tag" assets/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+              --title "JDM $VERSION" \
+              --notes "JDM, Jarrar Download Manager $VERSION. Windows: run the .msi. Chrome: unzip JDM-Integration-Chrome-*.zip, open chrome://extensions, turn on Developer mode, then Load unpacked."
+          fi

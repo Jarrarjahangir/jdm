@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Builds the Chrome Web Store upload: browser-extension/build/xdm-chrome-<version>.zip
+# Builds the Chrome Web Store upload: browser-extension/build/JDM-Integration-Chrome-<version>.zip
 #
 # The zip holds the contents of chrome-extension/ at its root (the store rejects a zip whose
 # manifest.json sits in a sub-folder), minus dotfiles such as .DS_Store. Before zipping it checks
@@ -62,7 +62,7 @@ fi
 
 # --- zip ---------------------------------------------------------------------
 mkdir -p "$OUT_DIR"
-ZIP="$OUT_DIR/xdm-chrome-$VERSION.zip"
+ZIP="$OUT_DIR/JDM-Integration-Chrome-$VERSION.zip"
 rm -f "$ZIP"
 (cd "$SRC" && zip -q -r -X "$ZIP" . -x '.*' -x '*/.*')
 

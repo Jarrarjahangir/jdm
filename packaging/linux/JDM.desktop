@@ -1,0 +1,10 @@
+[Desktop Entry]
+Name=APPLICATION_NAME
+Comment=APPLICATION_DESCRIPTION
+Exec=APPLICATION_LAUNCHER %U
+Icon=APPLICATION_ICON
+Terminal=false
+Type=Application
+Categories=DEPLOY_BUNDLE_CATEGORY
+Keywords=download;downloader;torrent;video;youtube;
+MimeType=x-scheme-handler/jdm;x-scheme-handler/magnet;application/x-bittorrent;

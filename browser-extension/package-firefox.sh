@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Builds the addons.mozilla.org (AMO) upload: browser-extension/build/xdm-firefox-<version>.zip
+# Builds the addons.mozilla.org (AMO) upload: browser-extension/build/JDM-Integration-Firefox-<version>.zip
 #
 # Runs Mozilla's own linter (web-ext lint, the same checks AMO runs on upload) and fails on errors,
 # then zips firefox-extension/ with manifest.json at the root, minus dotfiles such as .DS_Store.
@@ -29,7 +29,7 @@ console.log(m.version);
 npx -y web-ext@latest lint --source-dir "$SRC" --self-hosted=false --output text || fail "web-ext lint reported errors"
 
 mkdir -p "$OUT_DIR"
-ZIP="$OUT_DIR/xdm-firefox-$VERSION.zip"
+ZIP="$OUT_DIR/JDM-Integration-Firefox-$VERSION.zip"
 rm -f "$ZIP"
 (cd "$SRC" && zip -q -r -X "$ZIP" . -x '.*' -x '*/.*')
 
