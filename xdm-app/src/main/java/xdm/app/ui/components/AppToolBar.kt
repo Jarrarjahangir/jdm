@@ -6,11 +6,9 @@ import xdm.app.I8N.text
 import xdm.app.ui.screens.AboutDialog
 import xdm.app.ui.screens.SettingsWindow
 import xdm.app.utils.RemixIcon
-import xdm.app.update.UpdateChecker
 import xdm.app.utils.SingleWindows
 import xdm.app.utils.UPDATE_CHECK_PAGE_URL
 import xdm.app.utils.WEBSITE_HELP_URL
-import xdm.app.utils.WEBSITE_URL
 import xdm.app.utils.createIcon
 import xdm.app.utils.openInDefaultBrowser
 import xdm.app.utils.px
@@ -76,9 +74,10 @@ class AppToolBar(
         this.sortMenu = createSortMenu()
         this.newMenu = createNewMenu()
         // Opens the kind-of-download menu; the main window's TOOL_DOWNLOAD action is its first item.
-        this.btnNew = createToolButton(RemixIcon.ADD_LARGE_FILL, {}, "TOOL_DOWNLOAD", Color.gray)
-        this.btnNew.addActionListener {
-            showMenu(btnNew, newMenu, alignStart = true)
+        // The one filled button in the window: what most people open JDM to do.
+        this.btnNew = PrimaryButton(text("TOOL_DOWNLOAD")).apply {
+            name = "TOOL_DOWNLOAD"
+            addActionListener { showMenu(this, newMenu, alignStart = true) }
         }
         this.btnNewGap = Box.createRigidArea(scaledSize(5, 0))
 
@@ -235,10 +234,7 @@ class AppToolBar(
                 }
 
                 "MENU_UPDATE" -> {
-                    val version = UpdateChecker.loadConfig()?.currentVersion
-                    openInDefaultBrowser(
-                        if (version != null) "$UPDATE_CHECK_PAGE_URL?v=$version" else "$WEBSITE_URL/download/"
-                    )
+                    openInDefaultBrowser(UPDATE_CHECK_PAGE_URL)
                 }
 
                 "MENU_HELP_SUP" -> {
@@ -299,6 +295,42 @@ class AppToolBar(
         return JButton().apply {
             icon = createIcon(iconName, 16, iconColor)
             margin = Insets(5, 5, 5, 5)
+        }
+    }
+
+    /**
+     * The window's single filled button, in the accent colour. Painted here: toolbar buttons paint no
+     * background of their own, and FlatLaf's "default button" look would also make it the Enter target.
+     */
+    private class PrimaryButton(label: String) : JButton(label) {
+        init {
+            val onAccent = UIManager.getColor("Button.default.foreground") ?: Color.WHITE
+            foreground = onAccent
+            icon = createIcon(RemixIcon.ADD_LARGE_FILL, 16, onAccent)
+            iconTextGap = 8.px
+            margin = Insets(5, 12, 5, 14)
+            isContentAreaFilled = false
+            isOpaque = false
+            cursor = java.awt.Cursor.getPredefinedCursor(java.awt.Cursor.HAND_CURSOR)
+        }
+
+        override fun paintComponent(g: java.awt.Graphics) {
+            val g2 = g.create() as java.awt.Graphics2D
+            g2.setRenderingHint(java.awt.RenderingHints.KEY_ANTIALIASING, java.awt.RenderingHints.VALUE_ANTIALIAS_ON)
+            val base = UIManager.getColor("Button.default.background") ?: AppTheme.accent
+            g2.color = when {
+                model.isPressed -> base.darker()
+                model.isRollover -> Color(
+                    (base.red + (255 - base.red) * 0.12f).toInt(),
+                    (base.green + (255 - base.green) * 0.12f).toInt(),
+                    (base.blue + (255 - base.blue) * 0.12f).toInt()
+                )
+                else -> base
+            }
+            val arc = 10.px
+            g2.fillRoundRect(0, 0, width, height, arc, arc)
+            g2.dispose()
+            super.paintComponent(g)
         }
     }
 }

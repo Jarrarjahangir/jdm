@@ -5,7 +5,7 @@ import { CATEGORIES, classify, compileFilter } from './classify.js';
 /**
  * The bulk download picker: one window per tab, opened from the popup, the context menu or the
  * keyboard command (App.openBulkPicker). It scans the tab once on open, lets the user narrow the
- * list down, and hands the chosen URLs to XDM - or to the clipboard, for an XDM without /batch.
+ * list down, and hands the chosen URLs to JDM - or to the clipboard, for an JDM without /batch.
  *
  * Every string shown here comes from a web page, so the list is built with textContent only.
  *
@@ -18,7 +18,7 @@ const ROW_HEIGHT = 52;
 const OVERSCAN = 8;
 const PREFS_KEY = "bulkPrefs";
 const RELOAD_TIMEOUT_MS = 30000;
-/** How often to look for XDM again while it isn't running, so starting it enables Send. */
+/** How often to look for JDM again while it isn't running, so starting it enables Send. */
 const STATUS_RETRY_MS = 5000;
 /** Late resources (lazy images, deferred fonts) still arrive after "complete". */
 const SETTLE_AFTER_LOAD_MS = 1500;
@@ -253,7 +253,7 @@ async function scan() {
             return;
         }
         if (!result) {
-            showFatal("XDM couldn't read this page.");
+            showFatal("JDM couldn't read this page.");
             return;
         }
         showPage(result.title || tab.title, result.pageUrl || tab.url);
@@ -295,7 +295,7 @@ async function explainScanFailure(error, tab) {
         restricted = true;
     }
     if (restricted) {
-        showFatal("XDM can't read this kind of page. Firefox's own pages, addons.mozilla.org and other "
+        showFatal("JDM can't read this kind of page. Firefox's own pages, addons.mozilla.org and other "
             + "Mozilla sites, Reader View and the built-in PDF viewer are off limits to extensions.");
         return;
     }
@@ -306,11 +306,11 @@ async function explainScanFailure(error, tab) {
         // assume it is there
     }
     if (!hostAccess) {
-        showFatal("XDM doesn't have access to this site. In Firefox's Add-ons Manager, open XDM's "
+        showFatal("JDM doesn't have access to this site. In Firefox's Add-ons Manager, open JDM's "
             + "Permissions and allow access to all websites, then press Rescan.");
         return;
     }
-    showFatal("XDM couldn't read this page: " + ((error && error.message) || error));
+    showFatal("JDM couldn't read this page: " + ((error && error.message) || error));
 }
 
 /**
@@ -640,7 +640,7 @@ function chosenShown() {
 
 /**
  * What Send and Copy act on: ticked and listed on either tab under its filters, so links and
- * images & files go to XDM together. Items are unique by URL, so one listed on both tabs goes once.
+ * images & files go to JDM together. Items are unique by URL, so one listed on both tabs goes once.
  */
 function chosenItems() {
     return state.items.filter(item => state.checked.has(item.url)
@@ -661,7 +661,7 @@ function renderSummary() {
         ? formatCount(chosenHere) + " of " + formatCount(shown) + " selected"
         : "Select all " + formatCount(shown);
 
-    // The footer's left side says what is selected - unless XDM is down, which matters more.
+    // The footer's left side says what is selected - unless JDM is down, which matters more.
     const summary = $("summary");
     summary.textContent = "";
     if (chosen > 0) {
@@ -687,7 +687,7 @@ function renderSummary() {
 
 /** The page is named in the window title only; the picker itself has no room to spare. */
 function showPage(title, url) {
-    document.title = "Download with XDM — " + (mode === "selection" ? "selected links on " : "") + (title || url || "");
+    document.title = "Download with JDM — " + (mode === "selection" ? "selected links on " : "") + (title || url || "");
 }
 
 function setBusy(text) {
@@ -753,7 +753,7 @@ function formatBytes(n) {
 
 let statusTimer = 0;
 
-/** Asks the service worker whether XDM is up; keeps asking every few seconds while it is not. */
+/** Asks the service worker whether JDM is up; keeps asking every few seconds while it is not. */
 function refreshXdmStatus() {
     clearTimeout(statusTimer);
     browser.runtime.sendMessage({ type: "bulk-status" }).then(response => response, () => null).then(response => {
@@ -773,7 +773,7 @@ async function copyUrls() {
     try {
         await navigator.clipboard.writeText(urls.join("\n"));
         toast("Copied " + formatCount(urls.length) + (urls.length === 1 ? " URL" : " URLs")
-            + ". In XDM, choose “Add from clipboard”.");
+            + ". In JDM, choose “Add from clipboard”.");
     } catch (e) {
         toast("Couldn't copy to the clipboard: " + ((e && e.message) || e));
     }
@@ -782,7 +782,7 @@ async function copyUrls() {
 function sendToXdm() {
     const items = chosenItems().map(item => ({
         url: item.url,
-        // Only a name the page chose (download=""); otherwise XDM names the file as it always does.
+        // Only a name the page chose (download=""); otherwise JDM names the file as it always does.
         filename: item.name || undefined,
         mimeType: item.mime || undefined,
         fileSize: item.size > 0 ? item.size : undefined
@@ -800,16 +800,16 @@ function sendToXdm() {
     }).then(response => response, err => ({ ok: false, error: (err && err.message) || String(err) })).then(response => {
         if (!response || !response.ok) {
             if (response && response.notRunning) {
-                // XDM went away since the window opened: show the hint and watch for it again.
+                // JDM went away since the window opened: show the hint and watch for it again.
                 refreshXdmStatus();
                 return;
             }
             const reason = response && response.error;
-            toast("Couldn't send to XDM" + (reason ? ": " + reason : "."));
+            toast("Couldn't send to JDM" + (reason ? ": " + reason : "."));
             renderSummary();
             return;
         }
-        toast("Sent " + formatCount(response.count) + " to XDM.");
+        toast("Sent " + formatCount(response.count) + " to JDM.");
         setTimeout(() => window.close(), 900);
     });
 }

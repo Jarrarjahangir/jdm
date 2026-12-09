@@ -18,7 +18,7 @@ real app against a local test server:
 
 ## 1. Automated tests (Maven)
 
-These run with the rest of the suite and need nothing else: they use in-process test servers, not port 8597.
+These run with the rest of the suite and need nothing else: they use in-process test servers, not port 8697.
 
 | What | Test |
 |---|---|
@@ -42,11 +42,11 @@ branch's build.
 
 `run.sh` starts `server.py`, starts the app jar with a throwaway profile, posts two downloads to the
 integration port the way the extension does, and checks the results. It is not part of the Maven
-suite: it needs the GUI app on port 8597 and opens its window on screen.
+suite: it needs the GUI app on port 8697 and opens its window on screen.
 
 ### Before you start
 
-- **Quit XDM.** The test app needs port 8597. The script stops if something is already listening there.
+- **Quit XDM.** The test app needs port 8697. The script stops if something is already listening there.
 - **Build the jar** from the code you want to test:
 
   ```bash
@@ -91,7 +91,7 @@ Settings, as environment variables:
 | Variable | Default | |
 |---|---|---|
 | `XDM_JAR` | `xdm-app/target/xdm-app.jar` | the jar to test |
-| `SERVER_PORT` | `18597` | the test server's port |
+| `SERVER_PORT` | `18697` | the test server's port |
 | `SIG_TTL` | `2` | seconds a signed URL lives. Keep it shorter than the download: about 3 s with 8 segments. |
 | `TIMEOUT` | `120` | seconds to wait for each download |
 
@@ -100,7 +100,7 @@ Settings, as environment variables:
 To watch it in the app's window, or to try other cases:
 
 ```bash
-python3 -I tools/link-e2e/server.py 18597 2
+python3 -I tools/link-e2e/server.py 18697 2
 ```
 
 The first line prints the port, the file size and the SHA-256 every downloaded file must have. Then
@@ -116,16 +116,16 @@ java -Dxdm.data.dir=$P/data -jar xdm-app/target/xdm-app.jar
 Post a download as the extension would. Connection limit:
 
 ```bash
-curl -X POST http://127.0.0.1:8597/download -H "Content-Type: application/json" -d '{"url":"http://127.0.0.1:18597/limit.bin","filename":"limit.bin","fileSize":25165824,"requestHeaders":{"User-Agent":["Mozilla/5.0"]}}'
+curl -X POST http://127.0.0.1:8697/download -H "Content-Type: application/json" -d '{"url":"http://127.0.0.1:18697/limit.bin","filename":"limit.bin","fileSize":25165824,"requestHeaders":{"User-Agent":["Mozilla/5.0"]}}'
 ```
 
 Signed link (get a fresh signature first, as the browser would, then send it with its source link):
 
 ```bash
-U=$(curl -s -o /dev/null -w "%{redirect_url}" http://127.0.0.1:18597/link); curl -X POST http://127.0.0.1:8597/download -H "Content-Type: application/json" -d "{\"url\":\"$U\",\"cookie\":\"cdn=1\",\"sourceUrl\":\"http://127.0.0.1:18597/link\",\"sourceCookie\":\"site=1\",\"filename\":\"signed.bin\",\"fileSize\":25165824,\"requestHeaders\":{\"User-Agent\":[\"Mozilla/5.0\"]}}"
+U=$(curl -s -o /dev/null -w "%{redirect_url}" http://127.0.0.1:18697/link); curl -X POST http://127.0.0.1:8697/download -H "Content-Type: application/json" -d "{\"url\":\"$U\",\"cookie\":\"cdn=1\",\"sourceUrl\":\"http://127.0.0.1:18697/link\",\"sourceCookie\":\"site=1\",\"filename\":\"signed.bin\",\"fileSize\":25165824,\"requestHeaders\":{\"User-Agent\":[\"Mozilla/5.0\"]}}"
 ```
 
-Check `curl http://127.0.0.1:18597/stats` and the app log:
+Check `curl http://127.0.0.1:18697/stats` and the app log:
 
 - **Connection limit:** `server limit, backing off` lines, and the download finishes.
 - **Signed link:** `link expired, asking its source link for a fresh one`, then

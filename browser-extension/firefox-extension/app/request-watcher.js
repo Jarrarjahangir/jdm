@@ -22,7 +22,7 @@ const INLINE_TYPE = /^\s*(text\/|image\/|video\/|audio\/|application\/(pdf|json|
 /**
  * Firefox has no downloads.onDeterminingFilename, but it does keep blocking webRequest, so the
  * takeover happens on the response itself: a GET that would become a download is cancelled and
- * handed to XDM with the headers the browser actually sent. The rules for what counts as a
+ * handed to JDM with the headers the browser actually sent. The rules for what counts as a
  * download candidate and as media match the Chrome extension.
  */
 class RequestWatcher {
@@ -32,7 +32,7 @@ class RequestWatcher {
         this.mediaExts = [];
         this.requestMap = new Map();
         this.callback = callback;
-        // Called synchronously with a download candidate; returns true when XDM takes it over.
+        // Called synchronously with a download candidate; returns true when JDM takes it over.
         this.downloadCallback = downloadCallback;
         this.mediaTypes = [];
         this.onSendHeadersEventCallback = this.onSendHeadersEvent.bind(this);
@@ -66,7 +66,7 @@ class RequestWatcher {
 
     isMatchingRequest(res) {
         // A failed response (a 410 from an expired or used-up CDN token, a 403, ...) is not media:
-        // XDM would only replay the request and get the same error back.
+        // JDM would only replay the request and get the same error back.
         if (res.statusCode < 200 || res.statusCode >= 300) {
             return false;
         }
@@ -79,7 +79,7 @@ class RequestWatcher {
 
         let path = u.pathname;
         let upath = path.toUpperCase();
-        // mediaExts arrive without a leading dot, in whatever case they were typed in XDM's settings.
+        // mediaExts arrive without a leading dot, in whatever case they were typed in JDM's settings.
         if (this.mediaExts.find(e => upath.endsWith("." + e.toUpperCase()))) {
             return true;
         }
@@ -158,7 +158,7 @@ class RequestWatcher {
         }
         this.requestMap.delete(reqId);
         if (res.url.startsWith(APP_BASE_URL + "/")) {
-            // XDM itself. Never cancel the extension's own channel to it.
+            // JDM itself. Never cancel the extension's own channel to it.
             return;
         }
         // Only a GET is ever taken over or captured: no request body is recorded, so nothing else
@@ -194,7 +194,7 @@ class RequestWatcher {
             });
         };
         // An HLS playlist goes with the text the page received, once it has all arrived: some CDNs
-        // sign a playlist link for one request, so XDM's own fetch of it would fail.
+        // sign a playlist link for one request, so JDM's own fetch of it would fail.
         let reading = !download && this.readPlaylistBody(res, text => {
             if (text) {
                 data.manifestBody = text;

@@ -58,7 +58,7 @@ fun scaleImage(src: BufferedImage, w: Int, h: Int): BufferedImage {
 /** The app logo at exactly [size] px, scaled from the nearest larger bundled PNG. */
 fun logoImage(size: Int): BufferedImage {
     val best = logoSizes.firstOrNull { it >= size } ?: logoSizes.last()
-    val img = loadImage("/images/xdm-logo-$best.png")
+    val img = loadImage("/images/jdm-logo-$best.png")
     return if (best == size) img else scaleImage(img, size, size)
 }
 
@@ -116,7 +116,7 @@ fun logoIcon(size: Int): ImageIcon {
 }
 
 /** The monochrome macOS tray glyph (black on transparent) at [size] px. */
-fun trayMacImage(size: Int): BufferedImage = scaleImage(loadImage("/images/xdm-tray-mac-88.png"), size, size)
+fun trayMacImage(size: Int): BufferedImage = scaleImage(loadImage("/images/jdm-tray-mac-88.png"), size, size)
 
 /** Gives every component the preferred size of the widest and tallest one among them. */
 fun sameWidth(vararg components: Component) {

@@ -24,7 +24,7 @@ object InsecureTrust : CertTrust {
     override val socketFactory: SSLSocketFactory by lazy {
         val context = CryptoProviders.tlsContext()
         context.init(null, arrayOf<TrustManager>(trustManager), null)
-        Logger.info("XDM", "Trust-all TLS context: ${context.provider.name}")
+        Logger.info("JDM", "Trust-all TLS context: ${context.provider.name}")
         context.socketFactory
     }
 

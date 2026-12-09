@@ -16,7 +16,7 @@ import java.io.File
  * `-Duser.home` alone does not move `%LOCALAPPDATA%`, which comes from the environment.
  */
 object AppDirs {
-    const val NAME = "xdm-app"
+    const val NAME = "jdm"
     const val PROPERTY = "xdm.data.dir"
 
     val root: File by lazy {

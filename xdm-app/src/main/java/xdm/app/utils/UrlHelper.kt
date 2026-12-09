@@ -9,12 +9,15 @@ import java.util.Locale
 import java.util.concurrent.TimeUnit
 import kotlin.concurrent.thread
 
-/** XDM's website: download page, user guide and the help pages linked from the app. */
-const val WEBSITE_URL = "https://xtremedownloadmanager.com"
-const val WEBSITE_HELP_URL = "$WEBSITE_URL/help/"
+/** JDM's home on GitHub: releases, the browser extension and the issue tracker. */
+const val WEBSITE_URL = "https://github.com/Jarrarjahangir/jdm"
+const val WEBSITE_HELP_URL = "$WEBSITE_URL#readme"
 
-/** Compares `?v=<version>` with the latest GitHub release (docs/update-checker.html on GitHub Pages). */
-const val UPDATE_CHECK_PAGE_URL = "https://subhra74.github.io/xdm/update-checker.html"
+/** Help pages for download errors come from the Xtreme Download Manager project JDM is built on. */
+const val ERROR_HELP_URL = "https://xtremedownloadmanager.com/help/errors"
+
+/** Where the update button leads: the releases page. */
+const val UPDATE_CHECK_PAGE_URL = "https://github.com/Jarrarjahangir/jdm/releases"
 
 /**
  * An http(s) URL, parsed as browsers parse it. `java.net.URI` is stricter than browsers and servers
@@ -67,10 +70,10 @@ fun openInDefaultBrowser(url: String) {
             }
         } catch (e: Exception) {
             if (detectOS() != OS.Linux) {
-                Logger.error("XDM", "Failed to open $url", e)
+                Logger.error("JDM", "Failed to open $url", e)
                 return@thread
             }
-            Logger.error("XDM", "Desktop.browse failed for $url, trying xdg-open", e)
+            Logger.error("JDM", "Desktop.browse failed for $url, trying xdg-open", e)
         }
         if (detectOS() == OS.Linux) xdgOpen(url)
     }
@@ -88,9 +91,9 @@ private fun xdgOpen(url: String) {
             .redirectError(ProcessBuilder.Redirect.DISCARD)
             .start()
         if (p.waitFor(10, TimeUnit.SECONDS) && p.exitValue() != 0) {
-            Logger.error("XDM", "xdg-open exited with ${p.exitValue()} for $url")
+            Logger.error("JDM", "xdg-open exited with ${p.exitValue()} for $url")
         }
     } catch (e: Exception) {
-        Logger.error("XDM", "Failed to open $url", e)
+        Logger.error("JDM", "Failed to open $url", e)
     }
 }

@@ -60,12 +60,12 @@ class DefaultAuthenticator : Authenticator() {
         var next = auth.onChallenge(scope, null, proxyCancelled, configured) ?: return null
         if (config.socksProxy) {
             while (next != verified && SocksProbe.rejects(scope.host, scope.port, next.user, next.password)) {
-                Logger.info("XDM", "Proxy ${scope.host}:${scope.port} rejected the credentials for ${next.user}")
+                Logger.info("JDM", "Proxy ${scope.host}:${scope.port} rejected the credentials for ${next.user}")
                 next = auth.onChallenge(scope, next, proxyCancelled, configured) ?: return null
             }
             verified = next
         }
-        Logger.info("XDM", "Authenticating to proxy ${scope.host}:${scope.port} as ${next.user}")
+        Logger.info("JDM", "Authenticating to proxy ${scope.host}:${scope.port} as ${next.user}")
         return PasswordAuthentication(next.user, next.password.toCharArray())
     }
 
@@ -94,12 +94,12 @@ object SwingCredentialPrompt : CredentialPrompt {
         val message = message(scope, rejected)
         val input = AtomicReference<AuthInput?>()
         if (SwingUtilities.isEventDispatchThread()) {
-            MessageBox.showAuth("XDM", message, modal = true) { input.set(it) }
+            MessageBox.showAuth("JDM", message, modal = true) { input.set(it) }
         } else {
             // A download thread: it waits here, so the dialog need not block any window.
             val answered = CountDownLatch(1)
             SwingUtilities.invokeLater {
-                MessageBox.showAuth("XDM", message, modal = false) {
+                MessageBox.showAuth("JDM", message, modal = false) {
                     input.set(it)
                     answered.countDown()
                 }
@@ -177,7 +177,7 @@ private object SocksProbe {
                 reply[1].toInt() and 0xFF != 0x00
             }
         }.getOrElse {
-            Logger.info("XDM", "Could not check proxy credentials against $host:$port: $it")
+            Logger.info("JDM", "Could not check proxy credentials against $host:$port: $it")
             false
         }
     }

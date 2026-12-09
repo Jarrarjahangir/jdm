@@ -83,10 +83,10 @@ internal fun settingsTitle(text: String): JLabel = JLabel(text).apply {
     border = ScaledEmptyBorder(0, 2, 18, 0)
 }
 
-/** The small muted caption that sits *outside* and above a card. */
-internal fun settingsSectionLabel(text: String): JLabel = JLabel(text.uppercase()).apply {
+/** The small muted caption that sits *outside* and above a card. Sentence case, as in the sidebar. */
+internal fun settingsSectionLabel(text: String): JLabel = JLabel(text).apply {
     alignmentX = Component.LEFT_ALIGNMENT
-    font = font.deriveFont(Font.BOLD, 11.0f.px)
+    font = font.deriveFont(Font.BOLD, 12.0f.px)
     foreground = settingsMutedColor()
     border = ScaledEmptyBorder(0, 4, 7, 0)
 }

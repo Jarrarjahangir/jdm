@@ -14,39 +14,44 @@ object AppTheme {
         UIManager.getColor(key) ?: UIManager.getColor(fallback) ?: Color.GRAY
 
     /** Background of the download list and everything around it (toolbar, split pane). */
-    val listBackground: Color get() = color("XDM.list.background", "Table.background")
+    val listBackground: Color get() = color("JDM.list.background", "Table.background")
     /** File name in a download row: a step softer than the normal text. */
-    val listTitle: Color get() = color("XDM.list.titleForeground", "Label.foreground")
-    val emptyIconColor: Color get() = color("XDM.list.emptyIconColor", "Panel.background")
+    val listTitle: Color get() = color("JDM.list.titleForeground", "Label.foreground")
+    val emptyIconColor: Color get() = color("JDM.list.emptyIconColor", "Panel.background")
 
-    val sidebarBackground: Color get() = color("XDM.sidebar.background", "Panel.background")
-    val sidebarBorder: Color get() = color("XDM.sidebar.borderColor", "Component.borderColor")
-    val sidebarForeground: Color get() = color("XDM.sidebar.foreground", "Label.foreground")
-    val sidebarSelectedForeground: Color get() = color("XDM.sidebar.selectedForeground", "Label.foreground")
-    val sidebarSelection: Color get() = color("XDM.sidebar.selectionBackground", "Button.background")
-    val sidebarHover: Color get() = color("XDM.sidebar.hoverBackground", "Button.background")
-    val sidebarIcon: Color get() = color("XDM.sidebar.iconColor", "Label.disabledForeground")
-    val sidebarSection: Color get() = color("XDM.sidebar.sectionForeground", "Label.disabledForeground")
-    val sidebarCount: Color get() = color("XDM.sidebar.countForeground", "Label.disabledForeground")
-    val sidebarSelectedCount: Color get() = color("XDM.sidebar.selectedCountForeground", "Label.foreground")
+    val sidebarBackground: Color get() = color("JDM.sidebar.background", "Panel.background")
+    val sidebarBorder: Color get() = color("JDM.sidebar.borderColor", "Component.borderColor")
+    val sidebarForeground: Color get() = color("JDM.sidebar.foreground", "Label.foreground")
+    val sidebarSelectedForeground: Color get() = color("JDM.sidebar.selectedForeground", "Label.foreground")
+    val sidebarSelection: Color get() = color("JDM.sidebar.selectionBackground", "Button.background")
+    val sidebarHover: Color get() = color("JDM.sidebar.hoverBackground", "Button.background")
+    val sidebarIcon: Color get() = color("JDM.sidebar.iconColor", "Label.disabledForeground")
+    val sidebarSection: Color get() = color("JDM.sidebar.sectionForeground", "Label.disabledForeground")
+    val sidebarCount: Color get() = color("JDM.sidebar.countForeground", "Label.disabledForeground")
+    val sidebarSelectedCount: Color get() = color("JDM.sidebar.selectedCountForeground", "Label.foreground")
 
-    val accent: Color get() = color("XDM.accent", "Component.accentColor")
+    val accent: Color get() = color("JDM.accent", "Component.accentColor")
 
-    val pausedForeground: Color get() = color("XDM.list.pausedForeground", "Label.foreground")
-    val pausedBackground: Color get() = color("XDM.list.pausedBackground", "Button.background")
-    val failedForeground: Color get() = color("XDM.list.failedForeground", "Actions.Red")
-    val failedBackground: Color get() = color("XDM.list.failedBackground", "Button.background")
-    val seedingForeground: Color get() = color("XDM.list.seedingForeground", "Actions.Green")
-    val seedingBackground: Color get() = color("XDM.list.seedingBackground", "Button.background")
+    /** The one "happening now" colour (saffron): a running download's fill, its speed, the sidebar's active dot. */
+    val live: Color get() = color("JDM.live", "ProgressBar.foreground")
+    /** [live] as text: darker in the light theme so it reads on white. */
+    val liveText: Color get() = color("JDM.liveText", "JDM.live")
+
+    val pausedForeground: Color get() = color("JDM.list.pausedForeground", "Label.foreground")
+    val pausedBackground: Color get() = color("JDM.list.pausedBackground", "Button.background")
+    val failedForeground: Color get() = color("JDM.list.failedForeground", "Actions.Red")
+    val failedBackground: Color get() = color("JDM.list.failedBackground", "Button.background")
+    val seedingForeground: Color get() = color("JDM.list.seedingForeground", "Actions.Green")
+    val seedingBackground: Color get() = color("JDM.list.seedingBackground", "Button.background")
 
     /** Classic list: the selected and hovered row's card, across the whole row. */
-    val listSelectionBackground: Color get() = color("XDM.list.selectionBackground", "Table.selectionInactiveBackground")
-    val listHoverBackground: Color get() = color("XDM.list.hoverBackground", "XDM.sidebar.hoverBackground")
+    val listSelectionBackground: Color get() = color("JDM.list.selectionBackground", "Table.selectionInactiveBackground")
+    val listHoverBackground: Color get() = color("JDM.list.hoverBackground", "JDM.sidebar.hoverBackground")
     /** Classic list: the subtitle and the row button icons, normally and on the selected row's card. */
-    val listInfoForeground: Color get() = UIManager.getColor("XDM.list.infoForeground") ?: Color.GRAY
+    val listInfoForeground: Color get() = UIManager.getColor("JDM.list.infoForeground") ?: Color.GRAY
     val listButtonColor: Color get() = Color.GRAY
-    val listSelectedInfoForeground: Color get() = UIManager.getColor("XDM.list.selectedInfoForeground") ?: listInfoForeground
-    val listSelectedButtonColor: Color get() = UIManager.getColor("XDM.list.selectedButtonColor") ?: listButtonColor
+    val listSelectedInfoForeground: Color get() = UIManager.getColor("JDM.list.selectedInfoForeground") ?: listInfoForeground
+    val listSelectedButtonColor: Color get() = UIManager.getColor("JDM.list.selectedButtonColor") ?: listButtonColor
 
     /** Colors of a download row's round icon tile: [background] fill and [glyph] color. */
     data class Tile(val background: Color, val glyph: Color)
@@ -62,12 +67,12 @@ object AppTheme {
 
     /** [hovered] doubles the tint, for the tile under the mouse. */
     fun tile(hue: Color, hovered: Boolean = false): Tile {
-        val tint = (UIManager.getInt("XDM.list.tileTint").takeIf { it > 0 } ?: 22) * (if (hovered) 2 else 1)
-        val shade = UIManager.getInt("XDM.list.tileGlyphShade")
+        val tint = (UIManager.getInt("JDM.list.tileTint").takeIf { it > 0 } ?: 22) * (if (hovered) 2 else 1)
+        val shade = UIManager.getInt("JDM.list.tileGlyphShade")
         return Tile(blend(listBackground, hue, tint / 100f), blend(hue, Color.BLACK, shade / 100f))
     }
 
-    private val otherColor: Color get() = color("XDM.category.other", "Component.accentColor")
+    private val otherColor: Color get() = color("JDM.category.other", "Component.accentColor")
 
     /**
      * [c] composited over the list background as an opaque color: a translucent status pill fill
@@ -91,7 +96,7 @@ object AppTheme {
      */
     fun categoryColor(category: DownloadCategory): Color =
         category.color?.let { Color(it) }
-            ?: UIManager.getColor("XDM.category.${category.id}")
-            ?: UIManager.getColor("XDM.category.custom${Math.floorMod(category.id.hashCode(), CUSTOM_HUES) + 1}")
+            ?: UIManager.getColor("JDM.category.${category.id}")
+            ?: UIManager.getColor("JDM.category.custom${Math.floorMod(category.id.hashCode(), CUSTOM_HUES) + 1}")
             ?: sidebarIcon
 }

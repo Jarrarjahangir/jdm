@@ -1,7 +1,7 @@
 {
-    "name": "XDM Integration Module",
+    "name": "JDM Integration",
     "action": {
-        "default_title": "XDM Integration Module",
+        "default_title": "JDM Integration",
         "default_icon": {
             "16": "icon16-mono.png",
             "48": "icon48-mono.png",
@@ -10,8 +10,8 @@
     },
     "manifest_version": 3,
     "version": "3.7",
-    "description": "Send downloads, videos and page links from Chrome to Xtreme Download Manager (XDM). Works with XDM 9.0 and higher.",
-    "homepage_url": "https://github.com/subhra74/xdm",
+    "description": "Send downloads, videos and page links from Chrome to JDM, Jarrar Download Manager. Works with JDM 1.0 and higher.",
+    "homepage_url": "https://github.com/Jarrarjahangir/jdm",
     "minimum_chrome_version": "103",
     "host_permissions": [
         "*://*/*"
@@ -30,13 +30,13 @@
             "suggested_key": {
                 "default": "Alt+Shift+D"
             },
-            "description": "Grab all links for this page with XDM"
+            "description": "Grab all links for this page with JDM"
         },
         "page-video": {
             "suggested_key": {
                 "default": "Alt+Shift+V"
             },
-            "description": "Download the video on this page with XDM"
+            "description": "Download the video on this page with JDM"
         }
     },
     "background": {

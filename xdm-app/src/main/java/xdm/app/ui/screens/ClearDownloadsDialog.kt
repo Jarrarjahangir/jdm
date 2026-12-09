@@ -134,9 +134,9 @@ class ClearDownloadsDialog(owner: Window?) : JDialog(owner, text("CLR_TITLE"), M
         Thread {
             try {
                 val removed = AppContext.downloader.clearInactive(fromDisk) { c.matches(it, now) }
-                Logger.info("XDM", "Cleared $removed downloads")
+                Logger.info("JDM", "Cleared $removed downloads")
             } catch (e: Exception) {
-                Logger.error("XDM", "Clear failed", e)
+                Logger.error("JDM", "Clear failed", e)
             }
             SwingUtilities.invokeLater { dispose() }
         }.apply { name = "clear-downloads"; isDaemon = true }.start()

@@ -8,10 +8,10 @@ set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 ROOT="$(cd "$HERE/../.." && pwd)"
 JAR="${XDM_JAR:-$ROOT/xdm-app/target/xdm-app.jar}"
-SERVER_PORT="${SERVER_PORT:-18597}"
+SERVER_PORT="${SERVER_PORT:-18697}"
 SIG_TTL="${SIG_TTL:-2}"
 TIMEOUT="${TIMEOUT:-120}"
-APP_PORT=8597
+APP_PORT=8697
 BASE="http://127.0.0.1:$SERVER_PORT"
 
 die() { echo "FAIL: $*" >&2; exit 1; }

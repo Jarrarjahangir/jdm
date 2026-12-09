@@ -220,10 +220,11 @@ class BrowserExtensionPanel : JPanel() {
         )
 
         /**
-         * XDM's install page for [browser] (`chrome`, `firefox`, `edge`, `brave`, `chromium`). It links
-         * the store, so it must be opened in that browser. The `utm` tag counts visits from the app.
+         * Where the extension for [browser] (`chrome`, `firefox`, `edge`, `brave`, `chromium`) lives: the
+         * `browser-extension` folder of the JDM repository, with the install steps in its README.
          */
-        fun extensionPageUrl(browser: String) = "$WEBSITE_URL/extension/$browser/?utm_source=xdm-app"
+        @Suppress("UNUSED_PARAMETER")
+        fun extensionPageUrl(browser: String) = "$WEBSITE_URL/blob/main/browser-extension/README.md#install"
     }
 }
 

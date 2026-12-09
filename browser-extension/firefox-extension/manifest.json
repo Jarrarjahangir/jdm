@@ -1,7 +1,7 @@
 {
-    "name": "XDM Browser Monitor v9+",
+    "name": "JDM Integration",
     "browser_action": {
-        "default_title": "XDM Browser Monitor v9+",
+        "default_title": "JDM Browser Monitor v9+",
         "default_icon": {
             "16": "icon16-mono.png",
             "48": "icon48-mono.png",
@@ -10,8 +10,8 @@
     },
     "manifest_version": 2,
     "version": "1.3",
-    "description": "Send downloads, videos and page links from Firefox to Xtreme Download Manager (XDM). Works with XDM 9.0 and higher.",
-    "homepage_url": "https://github.com/subhra74/xdm",
+    "description": "Send downloads, videos and page links from Firefox to JDM, Jarrar Download Manager. Works with JDM 1.0 and higher.",
+    "homepage_url": "https://github.com/Jarrarjahangir/jdm",
     "permissions": [
         "tabs",
         "cookies",
@@ -26,13 +26,13 @@
             "suggested_key": {
                 "default": "Alt+Shift+D"
             },
-            "description": "Grab all links for this page with XDM"
+            "description": "Grab all links for this page with JDM"
         },
         "page-video": {
             "suggested_key": {
                 "default": "Alt+Shift+V"
             },
-            "description": "Download the video on this page with XDM"
+            "description": "Download the video on this page with JDM"
         }
     },
     "background": {
@@ -45,7 +45,7 @@
     },
     "browser_specific_settings": {
         "gecko": {
-            "id": "xdm-v9-browser-monitor@subhra74.github.io",
+            "id": "jdm-browser-monitor@jarrarjahangir.github.io",
             "strict_min_version": "142.0",
             "data_collection_permissions": {
                 "required": [

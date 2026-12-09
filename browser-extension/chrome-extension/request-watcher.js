@@ -8,7 +8,7 @@ const OBSERVED_MAX = 200;
 const DOWNLOAD_RESOURCE_TYPES = new Set(["main_frame", "sub_frame", "other", "object"]);
 // An HLS playlist response is held this long for its text from the page (hls-hook.js) before it is
 // reported without it. The text follows the headers within milliseconds when the page script saw
-// the request; when it did not (a worker loaded it), this is the delay XDM's own fetch starts after.
+// the request; when it did not (a worker loaded it), this is the delay JDM's own fetch starts after.
 const PLAYLIST_HOLD_MS = 1500;
 // Text that arrived before its response was reported is kept this long, and at most this many.
 const PLAYLIST_BODY_TTL_MS = 10000;
@@ -66,7 +66,7 @@ export default class RequestWatcher {
 
     isMatchingRequest(res) {
         // A failed response (a 410 from an expired or used-up CDN token, a 403, ...) is not media:
-        // XDM would only replay the request and get the same error back.
+        // JDM would only replay the request and get the same error back.
         if (res.statusCode < 200 || res.statusCode >= 300) {
             return false;
         }
@@ -79,7 +79,7 @@ export default class RequestWatcher {
 
         let path = u.pathname;
         let upath = path.toUpperCase();
-        // mediaExts arrive without a leading dot, in whatever case they were typed in XDM's settings.
+        // mediaExts arrive without a leading dot, in whatever case they were typed in JDM's settings.
         if (this.mediaExts.find(e => upath.endsWith("." + e.toUpperCase()))) {
             return true;
         }
@@ -161,7 +161,7 @@ export default class RequestWatcher {
     }
 
     onResponse(req, res) {
-        // Held through startup, then XDM turned out not to be running: nothing to do with it.
+        // Held through startup, then JDM turned out not to be running: nothing to do with it.
         if (!this.registered) {
             return;
         }
@@ -194,9 +194,9 @@ export default class RequestWatcher {
     }
 
     /**
-     * Sends a media response to XDM. An HLS playlist goes with the text the page's player received
+     * Sends a media response to JDM. An HLS playlist goes with the text the page's player received
      * (manifestBody) when hls-hook.js read it: some CDNs sign a playlist link for one request, so
-     * XDM's own fetch of it fails. The text usually comes in just after the headers, so the
+     * JDM's own fetch of it fails. The text usually comes in just after the headers, so the
      * response is held for it up to PLAYLIST_HOLD_MS, then sent without.
      */
     reportMedia(data, tabId) {
@@ -235,7 +235,7 @@ export default class RequestWatcher {
 
     /**
      * Playlist text hls-relay.js passed on from a frame of tab [tabId]. The page could send any text
-     * under any URL, so it is only ever used for a response this tab really got, and XDM only parses
+     * under any URL, so it is only ever used for a response this tab really got, and JDM only parses
      * it (as it would parse what it fetched itself).
      */
     onPlaylistBody(tabId, url, text) {
@@ -340,7 +340,7 @@ export default class RequestWatcher {
         this.requestMap.delete(reqId);
     }
 
-    // Both are safe to call repeatedly: the app registers on every reply from XDM and unregisters
+    // Both are safe to call repeatedly: the app registers on every reply from JDM and unregisters
     // on every disconnect.
     register() {
         if (this.registered) {

@@ -6,7 +6,7 @@ import xdm.app.ui.components.AppMenuHandler
 import xdm.app.ui.components.CircularProgress
 import xdm.app.ui.components.SegmentPanel
 import xdm.app.utils.ScaledEmptyBorder
-import xdm.app.utils.WEBSITE_URL
+import xdm.app.utils.ERROR_HELP_URL
 import xdm.app.utils.padColumns
 import xdm.app.utils.gbAdd
 import xdm.app.utils.openInDefaultBrowser
@@ -552,5 +552,5 @@ fun downloadErrorHelpUrl(error: DownloadError): String? {
         DownloadError.Cancelled -> return null
         DownloadError.ServerBusy -> "server-busy"
     }
-    return "$WEBSITE_URL/help/errors/$slug/"
+    return "$ERROR_HELP_URL/$slug/"
 }

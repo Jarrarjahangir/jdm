@@ -181,7 +181,7 @@ class AppWindow(image: Image, startHidden: Boolean = false) : JFrame(), ActionLi
 
         val splitPane = JSplitPane(JSplitPane.HORIZONTAL_SPLIT).apply {
             border = MatteBorder(1, 0, 0, 0, AppTheme.sidebarBorder)
-            dividerLocation = 190.px
+            dividerLocation = 212.px
             leftComponent = filterPanel.component
             rightComponent = panel
             background = AppTheme.listBackground
@@ -250,7 +250,7 @@ class AppWindow(image: Image, startHidden: Boolean = false) : JFrame(), ActionLi
 
 
     override fun actionPerformed(e: ActionEvent) {
-        Logger.info("XDM", "Command: ${e.actionCommand}")
+        Logger.info("JDM", "Command: ${e.actionCommand}")
         if (e.source is JComponent) {
             val name: String = (e.source as JComponent).name ?: return
 

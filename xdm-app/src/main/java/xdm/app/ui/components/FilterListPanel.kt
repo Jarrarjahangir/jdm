@@ -7,7 +7,8 @@ import xdm.app.displayName
 import xdm.app.utils.RemixIcon
 import xdm.app.utils.ScaledEmptyBorder
 import xdm.app.utils.createIcon
-import xdm.app.utils.openInDefaultBrowser
+import xdm.app.utils.logoIcon
+import xdm.core.util.FormatHelper.formatSize
 import xdm.app.utils.px
 import xdm.manager.DbRecord
 import xdm.manager.DownloadCategory
@@ -17,6 +18,10 @@ import java.awt.Component
 import java.awt.Cursor
 import java.awt.Dimension
 import java.awt.Font
+import java.awt.Graphics
+import java.awt.Graphics2D
+import java.awt.GridBagLayout
+import java.awt.RenderingHints
 import java.awt.Rectangle
 import java.awt.event.MouseAdapter
 import java.awt.event.MouseEvent
@@ -50,6 +55,13 @@ class FilterListPanel(
 
     /** The config's categories as the rows were last built from; the config listener compares against it. */
     private var shownCategories = emptyList<DownloadCategory>()
+
+    // Declared before `init`, which builds the sidebar and needs them.
+    private val liveDot = LiveDot()
+    private val liveLabel = JLabel(text("SIDEBAR_IDLE")).apply {
+        font = font.deriveFont(Font.PLAIN, font.size2D - 0.5f)
+        foreground = AppTheme.sidebarForeground
+    }
 
     init {
         val stateFilterModel = DefaultListModel<FilterItem>()
@@ -103,10 +115,11 @@ class FilterListPanel(
             viewport.background = AppTheme.sidebarBackground
         }
 
-        // The "Stay in touch" link stays pinned below the lists rather than scrolling with them.
+        // The brand sits above the lists and the live status below them; neither scrolls with the lists.
         root = JPanel(BorderLayout()).apply {
+            add(brandHeader(), BorderLayout.NORTH)
             add(jsp, BorderLayout.CENTER)
-            add(stayInTouchLink(), BorderLayout.SOUTH)
+            add(liveStatus(), BorderLayout.SOUTH)
             border = MatteBorder(0, 0, 0, 1, AppTheme.sidebarBorder)
             background = AppTheme.sidebarBackground
         }
@@ -168,6 +181,7 @@ class FilterListPanel(
             counts[cat.id] = records.count { it.categoryId == cat.id }
         }
         categoryCounts = counts
+        showLive(records)
         stateFilterList.repaint()
         catFilterList.repaint()
     }
@@ -244,51 +258,80 @@ class FilterListPanel(
             addMouseMotionListener(hover)
         }
 
-    /** The small spaced-out uppercase caption above each section, lined up with the row text. */
-    private fun sectionLabel(title: String): JLabel = JLabel(title.uppercase()).apply {
-        font = font.deriveFont(Font.BOLD, 9.0f.px).deriveFont(mapOf(TextAttribute.TRACKING to 0.08f))
+    /** The small caption above each section, in sentence case, lined up with the row text. */
+    private fun sectionLabel(title: String): JLabel = JLabel(title).apply {
+        font = font.deriveFont(Font.BOLD, 11.5f.px)
         foreground = AppTheme.sidebarSection
         alignmentX = 0f
-        border = ScaledEmptyBorder(0, 18, 8, 10)
+        border = ScaledEmptyBorder(0, 18, 6, 10)
     }
 
-    /**
-     * The "Stay in touch" link at the foot of the sidebar: opens the GitHub page on supporting XDM.
-     * Uses the same inset and padding as a selected row's pill, so it lines up with the rows.
-     * The label truncates with an ellipsis instead of widening the sidebar.
-     */
-    private fun stayInTouchLink(): JComponent {
-        val label = JLabel(text("SIDEBAR_STAY_IN_TOUCH")).apply {
-            font = font.deriveFont(Font.BOLD, font.size2D - 1f)
-            foreground = AppTheme.sidebarForeground
+    /** The logo and the name at the top of the sidebar. */
+    private fun brandHeader(): JComponent {
+        val name = JLabel("JDM").apply {
+            font = font.deriveFont(Font.BOLD, 17f.px).deriveFont(mapOf(TextAttribute.TRACKING to -0.01f))
+            foreground = AppTheme.sidebarSelectedForeground
         }
-        val card = JPanel(BorderLayout(8.px, 0)).apply {
+        val sub = JLabel("Jarrar Download Manager").apply {
+            font = font.deriveFont(Font.PLAIN, 11f.px)
+            foreground = AppTheme.sidebarSection
+        }
+        val words = JPanel().apply {
             isOpaque = false
-            border = ScaledEmptyBorder(9, 8, 9, 10)
-            cursor = Cursor.getPredefinedCursor(Cursor.HAND_CURSOR)
-            toolTipText = SUPPORT_URL
-            add(JLabel(createIcon(RemixIcon.USER_HEART_FILL, 16, AppTheme.accent)), BorderLayout.WEST)
-            add(label, BorderLayout.CENTER)
-            addMouseListener(object : MouseAdapter() {
-                override fun mouseClicked(e: MouseEvent) {
-                    if (SwingUtilities.isLeftMouseButton(e)) openInDefaultBrowser(SUPPORT_URL)
-                }
-
-                override fun mouseEntered(e: MouseEvent) {
-                    label.foreground = AppTheme.accent
-                }
-
-                override fun mouseExited(e: MouseEvent) {
-                    label.foreground = AppTheme.sidebarForeground
-                }
-            })
+            layout = BoxLayout(this, BoxLayout.Y_AXIS)
+            add(name)
+            add(sub)
         }
-        // 12px sides: the lists' 10px padding plus the box's 2px, so the card lines up with the pills.
+        return JPanel(BorderLayout(10.px, 0)).apply {
+            isOpaque = false
+            border = ScaledEmptyBorder(16, 20, 6, 12)
+            add(JLabel(logoIcon(32.px)), BorderLayout.WEST)
+            add(words, BorderLayout.CENTER)
+        }
+    }
+
+        private class LiveDot : JComponent() {
+        var on = false
+        override fun getPreferredSize() = Dimension(8.px, 8.px)
+        override fun paintComponent(g: Graphics) {
+            val g2 = g.create() as Graphics2D
+            g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON)
+            g2.color = if (on) AppTheme.live else AppTheme.sidebarIcon
+            g2.fillOval(0, 0, width, height)
+            g2.dispose()
+        }
+    }
+
+
+    /**
+     * The foot of the sidebar: whether anything is downloading and how fast. Saffron when something is,
+     * so a glance at the corner of the window answers "is it working?".
+     */
+    private fun liveStatus(): JComponent {
+        val row = JPanel(BorderLayout(10.px, 0)).apply {
+            isOpaque = false
+            border = ScaledEmptyBorder(11, 18, 11, 10)
+            add(JPanel(GridBagLayout()).apply { isOpaque = false; add(liveDot) }, BorderLayout.WEST)
+            add(liveLabel, BorderLayout.CENTER)
+        }
         return JPanel(BorderLayout()).apply {
             isOpaque = false
-            border = ScaledEmptyBorder(6, 12, 6, 12)
-            add(card)
+            border = BorderFactory.createMatteBorder(1, 0, 0, 0, AppTheme.sidebarBorder)
+            add(row)
         }
+    }
+
+    private fun showLive(records: List<DbRecord>) {
+        val active = records.filter { it.status == RecordStatus.DOWNLOADING }
+        val speed = active.sumOf { it.speed.toDouble() }
+        liveDot.on = active.isNotEmpty()
+        liveLabel.foreground = if (active.isEmpty()) AppTheme.sidebarForeground else AppTheme.liveText
+        liveLabel.text = when {
+            active.isEmpty() -> text("SIDEBAR_IDLE")
+            speed > 0 -> text("SIDEBAR_ACTIVE").format(active.size) + "  " + formatSize(speed) + "/s"
+            else -> text("SIDEBAR_ACTIVE").format(active.size)
+        }
+        liveDot.repaint()
     }
 
     /** State rows draw the outlined glyph muted, and the filled one in the accent when selected. */
@@ -320,7 +363,4 @@ class FilterListPanel(
     val component: Component
         get() = this.root
 
-    private companion object {
-        const val SUPPORT_URL = "https://github.com/subhra74/xdm/blob/master/SUPPORT.md"
-    }
 }

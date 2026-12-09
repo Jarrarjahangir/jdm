@@ -3,6 +3,7 @@ package xdm.app
 import xdm.app.recording.RecordingSession
 import xdm.app.utils.AppLauncher
 import xdm.app.utils.AutoStart
+import xdm.app.utils.SchemeRegistration
 import xdm.app.utils.WaylandToolkit
 import xdm.app.utils.linux.X11UiScale
 import xdm.capture.CaptureContext
@@ -112,8 +113,9 @@ object AppContext {
                 }
             }
 
-            // xdm-app:// is registered by the installers (MSI, Linux packages' .desktop file, macOS
-            // Info.plist), never by the app (PACKAGING.md §5.4).
+            // jdm:// is declared by the Linux packages' .desktop file and the macOS Info.plist; the
+            // Windows installer cannot, so the app registers it for the current user.
+            SchemeRegistration.ensure()
 
             Logger.info("Setting up look-and-feel theme: ${config.theme}")
             AppMain.setupTheme(config.theme, config.uiScale)
@@ -138,7 +140,7 @@ object AppContext {
                 }
 
                 BrowserIntegration.Acquired.AnotherInstance -> {
-                    Logger.info("XDM is already running; asked it to show its window")
+                    Logger.info("JDM is already running; asked it to show its window")
                     exitProcess(0)
                 }
 
@@ -146,8 +148,8 @@ object AppContext {
                     Logger.error("Port ${BrowserIntegration.PORT} is in use by another program")
                     app.showFatalError(
                         I8N.text("ERR_PORT_IN_USE")?.replace("%s", "${BrowserIntegration.PORT}")
-                            ?: "Another program is using port ${BrowserIntegration.PORT}, which XDM needs." +
-                            " Please close that program and start XDM again."
+                            ?: "Another program is using port ${BrowserIntegration.PORT}, which JDM needs." +
+                            " Please close that program and start JDM again."
                     )
                     exitProcess(1)
                 }

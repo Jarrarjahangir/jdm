@@ -111,8 +111,8 @@ internal object DBusTray {
     private class Item(pixmaps: List<List<Any>>) : ExportedObject {
         private val properties: Map<String, Variant> = linkedMapOf(
             "Category" to Variant("s", "ApplicationStatus"),
-            "Id" to Variant("s", "xdm"),
-            "Title" to Variant("s", "XDM"),
+            "Id" to Variant("s", "jdm"),
+            "Title" to Variant("s", "JDM"),
             "Status" to Variant("s", "Active"),
             "WindowId" to Variant("i", 0),
             "IconName" to Variant("s", ""),
@@ -123,7 +123,7 @@ internal object DBusTray {
             "AttentionIconName" to Variant("s", ""),
             "AttentionIconPixmap" to Variant("a(iiay)", emptyList<Any>()),
             "AttentionMovieName" to Variant("s", ""),
-            "ToolTip" to Variant("(sa(iiay)ss)", listOf("", emptyList<Any>(), "XDM", "")),
+            "ToolTip" to Variant("(sa(iiay)ss)", listOf("", emptyList<Any>(), "JDM", "")),
             "ItemIsMenu" to Variant("b", false),
             "Menu" to Variant("o", MENU_PATH),
         )

@@ -149,14 +149,21 @@ abstract class DownloadListBase(final override val filter: MainListViewFilter) :
     /** Shows the list, or a placeholder when there are no downloads at all or none pass the filter. */
     private fun updateCard() {
         when {
-            model.rowCount == 0 -> showEmpty(text("MSG_NO_DOWNLOAD"), emptyListIcon)
+            model.rowCount == 0 -> showEmpty(text("MSG_NO_DOWNLOAD"), emptyListIcon, text("MSG_NO_DOWNLOAD_HINT"))
             table.rowCount == 0 -> showEmpty(text("MSG_NO_MATCHING_DOWNLOAD"), noMatchIcon)
             else -> cardLayout.show(cardPanel, "LIST")
         }
     }
 
-    private fun showEmpty(message: String, icon: Icon) {
-        emptyLabel.text = message
+    /** An empty list is an invitation: [message] says what is missing, [hint] (when given) what to do about it. */
+    private fun showEmpty(message: String, icon: Icon, hint: String? = null) {
+        fun esc(s: String) = s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+        emptyLabel.text = if (hint == null) message else {
+            val c = AppTheme.listInfoForeground
+            val hex = String.format("#%02x%02x%02x", c.red, c.green, c.blue)
+            "<html><div style='text-align:center;width:260px'><b>${esc(message)}</b><br>" +
+                "<span style='color:$hex;font-size:90%'>${esc(hint)}</span></div></html>"
+        }
         emptyLabel.icon = icon
         cardLayout.show(cardPanel, "EMPTY")
     }

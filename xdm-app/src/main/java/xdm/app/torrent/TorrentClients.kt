@@ -12,7 +12,7 @@ object TorrentClients {
 
     fun all(xdmVersion: String): List<TorrentClient> = listOf(
         TorrentClient(DEFAULT, "libtorrent", null, null),
-        TorrentClient("xdm", "XDM $xdmVersion", prefix("XD", xdmVersion), "XDM/$xdmVersion"),
+        TorrentClient("jdm", "JDM $xdmVersion", prefix("JD", xdmVersion), "JDM/$xdmVersion"),
         TorrentClient("qbittorrent", "qBittorrent 5.1.3", prefix("qB", "5.1.3"), "qBittorrent/5.1.3"),
         TorrentClient("deluge", "Deluge 2.2.0", prefix("DE", "2.2.0"), "Deluge/2.2.0 libtorrent/2.0.11"),
     )
@@ -22,7 +22,7 @@ object TorrentClients {
 
     /**
      * libtorrent's peer id prefix: `-`, the two-letter client code, one character per version number (0-9, then
-     * A-Z for 10-35) for major, minor and revision, a 0 tag, `-`. "XD", "9.0.9" gives "-XD9090-".
+     * A-Z for 10-35) for major, minor and revision, a 0 tag, `-`. "JD", "9.0.9" gives "-JD9090-".
      */
     fun prefix(code: String, version: String): String {
         val parts = version.split('.', '-', '+').map { p -> p.takeWhile { it.isDigit() }.toIntOrNull() ?: 0 }

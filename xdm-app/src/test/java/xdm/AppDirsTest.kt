@@ -17,28 +17,28 @@ class AppDirsTest {
     @Test
     fun windowsUsesLocalAppData() {
         assertEquals(
-            File("""C:\Users\u\AppData\Local""", "xdm-app"),
+            File("""C:\Users\u\AppData\Local""", "jdm"),
             resolve(OS.Windows, null, "LOCALAPPDATA" to """C:\Users\u\AppData\Local""", "APPDATA" to "roaming"),
         )
     }
 
     @Test
     fun windowsFallsBackToAppDataThenHome() {
-        assertEquals(File("roaming", "xdm-app"), resolve(OS.Windows, null, "APPDATA" to "roaming"))
-        assertEquals(File(home, "xdm-app"), resolve(OS.Windows))
+        assertEquals(File("roaming", "jdm"), resolve(OS.Windows, null, "APPDATA" to "roaming"))
+        assertEquals(File(home, "jdm"), resolve(OS.Windows))
     }
 
     @Test
     fun macUsesApplicationSupport() {
-        assertEquals(File(home, "Library/Application Support/xdm-app"), resolve(OS.MacOS))
+        assertEquals(File(home, "Library/Application Support/jdm"), resolve(OS.MacOS))
     }
 
     @Test
     fun linuxUsesXdgDataHome() {
-        assertEquals(File(home, ".local/share/xdm-app"), resolve(OS.Linux))
-        assertEquals(File("/data/u", "xdm-app"), resolve(OS.Linux, null, "XDG_DATA_HOME" to "/data/u"))
+        assertEquals(File(home, ".local/share/jdm"), resolve(OS.Linux))
+        assertEquals(File("/data/u", "jdm"), resolve(OS.Linux, null, "XDG_DATA_HOME" to "/data/u"))
         assertEquals(
-            File(home, ".local/share/xdm-app"), resolve(OS.Linux, null, "XDG_DATA_HOME" to "rel/dir"),
+            File(home, ".local/share/jdm"), resolve(OS.Linux, null, "XDG_DATA_HOME" to "rel/dir"),
             "a relative XDG_DATA_HOME is invalid and ignored"
         )
     }
@@ -46,8 +46,8 @@ class AppDirsTest {
     @Test
     fun propertyOverridesEveryOs() {
         OS.entries.forEach {
-            assertEquals(File("/tmp/rec/xdm-app").absoluteFile, resolve(it, "/tmp/rec/xdm-app", "LOCALAPPDATA" to "x"), "$it")
+            assertEquals(File("/tmp/rec/jdm").absoluteFile, resolve(it, "/tmp/rec/jdm", "LOCALAPPDATA" to "x"), "$it")
         }
-        assertEquals(File(home, ".local/share/xdm-app"), resolve(OS.Linux, " "), "a blank override is ignored")
+        assertEquals(File(home, ".local/share/jdm"), resolve(OS.Linux, " "), "a blank override is ignored")
     }
 }

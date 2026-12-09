@@ -159,7 +159,7 @@ object AppMenuHandler {
         if (downloader.isMoving(ent.id)) return warnMovingSkipped(window)
         val (approve, deleteFromDisk) = showConfirmDeleteDialog(window)
         if (approve) {
-            Logger.info("XDM", "Deleting ${ent.id}")
+            Logger.info("JDM", "Deleting ${ent.id}")
             downloader.deleteDownload(ent.id, deleteFromDisk)
         }
     }
@@ -167,7 +167,7 @@ object AppMenuHandler {
     fun deleteSelectedDownloads(selectedItems: List<DbRecord>, window: Window?) {
         val (approve, deleteFromDisk) = showConfirmDeleteDialog(window)
         if (approve) {
-            Logger.info("XDM", "Deleting ${selectedItems.size} selected")
+            Logger.info("JDM", "Deleting ${selectedItems.size} selected")
             val (moving, rest) = selectedItems.partition { downloader.isMoving(it.id) }
             downloader.deleteDownloads(rest.map { it.id }, deleteFromDisk)
             if (moving.isNotEmpty()) warnMovingSkipped(window)

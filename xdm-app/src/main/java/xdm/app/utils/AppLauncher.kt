@@ -7,18 +7,16 @@ import java.io.File
  * Resolves the command that starts XDM, for the places that have to hand the OS a launch command:
  * the login entry ([AutoStart]).
  *
- * A packaged build ships two launchers: the one the user sees ("Xtreme Download Manager", which
- * owns the Start-menu shortcut and the .app bundle) and `xdm-app` / `xdm-app.exe`, a stable,
- * space-free name added for exactly this purpose. What gets registered with the OS must not change
- * when the display name does, and must not depend on which launcher the user happened to start, so
- * [command] resolves `jpackage.app-path` and then prefers its `xdm-app` sibling when one exists.
+ * A packaged build ships one launcher, `JDM` / `JDM.exe`, which owns the Start-menu shortcut and the
+ * .app bundle. Its name has no spaces and never changes. What gets registered with the OS must not depend on how the user happened to start the app, so
+ * [command] resolves `jpackage.app-path` and then prefers the [LAUNCHER_NAME] sibling when one exists.
  *
  * Running from a plain JVM during development, the command is reconstructed as `java -jar <jar>`.
  */
 object AppLauncher {
 
-    /** The name of the launcher XDM registers with the OS, on every platform. */
-    const val LAUNCHER_NAME = "xdm-app"
+    /** The name of the launcher JDM registers with the OS, on every platform. */
+    const val LAUNCHER_NAME = "JDM"
 
     /** Characters that force an argument in a `.desktop` `Exec=` line to be quoted. */
     private const val DESKTOP_RESERVED = " \t\n\"'\\><~|&;$*?#()`"
@@ -31,7 +29,7 @@ object AppLauncher {
         get() = !System.getProperty("jpackage.app-path").isNullOrBlank()
 
     /**
-     * The Flatpak app ID when XDM runs inside a Flatpak sandbox, else null. Flatpak sets `FLATPAK_ID`
+     * The Flatpak app ID when JDM runs inside a Flatpak sandbox, else null. Flatpak sets `FLATPAK_ID`
      * for every process it starts in the sandbox.
      */
     val flatpakId: String? get() = flatpakId(System::getenv)
@@ -40,7 +38,7 @@ object AppLauncher {
 
     /** The executable, with no arguments. Null when it cannot be worked out. */
     fun command(): List<String>? {
-        // Inside a Flatpak, jpackage.app-path is /app/bin/xdm-app, a path that exists only in the
+        // Inside a Flatpak, jpackage.app-path is /app/bin/JDM, a path that exists only in the
         // sandbox. The desktop runs login entries on the host, which starts the app through flatpak.
         flatpakId?.let { return flatpakCommand(it) }
 
@@ -61,12 +59,12 @@ object AppLauncher {
             }.getOrNull()
             if (jar != null && jar.isFile) return listOf(processCmd, "-jar", jar.absolutePath)
         }
-        Logger.error("Could not resolve the XDM executable")
+        Logger.error("Could not resolve the JDM executable")
         return null
     }
 
     /**
-     * Swaps the launcher that started us for the `xdm-app` one beside it, when it is there. Falls
+     * Swaps the launcher that started us for the [LAUNCHER_NAME] one beside it, when it is there. Falls
      * back to [started] itself - an older install, or a build without the extra launcher.
      */
     private fun preferStableLauncher(started: File): File {

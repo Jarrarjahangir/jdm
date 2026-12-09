@@ -10,7 +10,7 @@ import java.io.File
 import java.nio.file.Files
 
 /**
- * The launch command that goes into the login entry and the `xdm-app://` handler. Quoting is the
+ * The launch command that goes into the login entry and the `jdm://` handler. Quoting is the
  * part that has to be right: these strings are handed to Explorer and to the desktop's exec
  * parser, and a Windows install path has spaces in it far more often than not.
  */
@@ -19,24 +19,24 @@ class AppLauncherTest {
     @Test
     fun tokensWithSpacesAreQuoted() {
         assertEquals(
-            """"C:\Program Files\XDM\xdm-app.exe" --minimized""",
-            AppLauncher.commandLine(listOf("""C:\Program Files\XDM\xdm-app.exe""", "--minimized"))
+            """"C:\Program Files\JDM\JDM.exe" --minimized""",
+            AppLauncher.commandLine(listOf("""C:\Program Files\JDM\JDM.exe""", "--minimized"))
         )
     }
 
     @Test
     fun tokensWithoutSpacesAreLeftAlone() {
         assertEquals(
-            "/opt/xdm-app/bin/xdm-app --minimized",
-            AppLauncher.commandLine(listOf("/opt/xdm-app/bin/xdm-app", "--minimized"))
+            "/opt/jdm/bin/JDM --minimized",
+            AppLauncher.commandLine(listOf("/opt/jdm/bin/JDM", "--minimized"))
         )
     }
 
     @Test
     fun plainDesktopExecArgumentsAreLeftAlone() {
         assertEquals(
-            "/opt/xdm/bin/xdm-app --minimized",
-            AppLauncher.desktopExec(listOf("/opt/xdm/bin/xdm-app", "--minimized"))
+            "/opt/jdm/bin/JDM --minimized",
+            AppLauncher.desktopExec(listOf("/opt/jdm/bin/JDM", "--minimized"))
         )
     }
 
@@ -47,46 +47,45 @@ class AppLauncherTest {
     @Test
     fun desktopExecEscapesPerTheDesktopEntrySpec() {
         assertEquals(
-            """"/home/a b/xdm-app" --minimized""",
-            AppLauncher.desktopExec(listOf("/home/a b/xdm-app", "--minimized"))
+            """"/home/a b/JDM" --minimized""",
+            AppLauncher.desktopExec(listOf("/home/a b/JDM", "--minimized"))
         )
         assertEquals(
-            """"/opt/\\${'$'}x\\"q\\`/xdm-app"""",
-            AppLauncher.desktopExec(listOf("/opt/\$x\"q`/xdm-app"))
+            """"/opt/\\${'$'}x\\"q\\`/JDM"""",
+            AppLauncher.desktopExec(listOf("/opt/\$x\"q`/JDM"))
         )
-        assertEquals(""""/opt/a\\\\b/xdm-app"""", AppLauncher.desktopExec(listOf("""/opt/a\b/xdm-app""")))
-        assertEquals("/opt/100%%/xdm-app", AppLauncher.desktopExec(listOf("/opt/100%/xdm-app")))
+        assertEquals(""""/opt/a\\\\b/JDM"""", AppLauncher.desktopExec(listOf("""/opt/a\b/JDM""")))
+        assertEquals("/opt/100%%/JDM", AppLauncher.desktopExec(listOf("/opt/100%/JDM")))
     }
 
     @Test
     fun isPackagedFollowsTheJpackageProperty() {
-        withAppPath("xdm-app", siblings = emptyList()) {
+        withAppPath("JDM", siblings = emptyList()) {
             assertTrue(AppLauncher.isPackaged, "jpackage.app-path is set, yet not packaged")
         }
         assertFalse(AppLauncher.isPackaged, "a Surefire run is not a packaged build")
     }
 
     /**
-     * A packaged run starts from whichever launcher the user clicked - usually
-     * "Xtreme Download Manager.exe" - but what gets written into the registry / login entry has to
-     * be the stable `xdm-app` name beside it.
+     * A packaged run may start from a renamed copy of the launcher ("JDM Portable.exe"), but what gets
+     * written into the registry / login entry has to be the stable `JDM` name beside it.
      */
     @Test
     fun theStableLauncherIsPreferredOverTheOneThatStartedUs() {
-        withAppPath("Xtreme Download Manager.exe", siblings = listOf("xdm-app.exe")) { dir ->
-            assertEquals(File(dir, "xdm-app.exe").absolutePath, AppLauncher.command()?.single())
+        withAppPath("JDM Portable.exe", siblings = listOf("JDM.exe")) { dir ->
+            assertEquals(File(dir, "JDM.exe").absolutePath, AppLauncher.command()?.single())
         }
-        withAppPath("Xtreme Download Manager", siblings = listOf("xdm-app")) { dir ->
-            assertEquals(File(dir, "xdm-app").absolutePath, AppLauncher.command()?.single())
+        withAppPath("JDM Portable", siblings = listOf("JDM")) { dir ->
+            assertEquals(File(dir, "JDM").absolutePath, AppLauncher.command()?.single())
         }
     }
 
     /** An older install, or an image built before the extra launcher existed. */
     @Test
     fun theStartingLauncherIsUsedWhenThereIsNoSibling() {
-        withAppPath("Xtreme Download Manager.exe", siblings = emptyList()) { dir ->
+        withAppPath("JDM Portable.exe", siblings = emptyList()) { dir ->
             assertEquals(
-                File(dir, "Xtreme Download Manager.exe").absolutePath,
+                File(dir, "JDM Portable.exe").absolutePath,
                 AppLauncher.command()?.single()
             )
         }
@@ -94,13 +93,13 @@ class AppLauncherTest {
 
     @Test
     fun startingFromTheStableLauncherKeepsIt() {
-        withAppPath("xdm-app.exe", siblings = listOf("Xtreme Download Manager.exe")) { dir ->
-            assertEquals(File(dir, "xdm-app.exe").absolutePath, AppLauncher.command()?.single())
+        withAppPath("JDM.exe", siblings = listOf("JDM Portable.exe")) { dir ->
+            assertEquals(File(dir, "JDM.exe").absolutePath, AppLauncher.command()?.single())
         }
     }
 
     private fun withAppPath(started: String, siblings: List<String>, check: (File) -> Unit) {
-        val dir = Files.createTempDirectory("xdm-launcher-test").toFile()
+        val dir = Files.createTempDirectory("jdm-launcher-test").toFile()
         val previous = System.getProperty(APP_PATH)
         try {
             (siblings + started).forEach { File(dir, it).writeText("") }
@@ -141,8 +140,8 @@ class AppLauncherTest {
         assertTrue(content.contains("\nExec=flatpak run $id --minimized\n"), content)
         assertTrue(content.contains("\nIcon=$id\n"), "a Flatpak exports its icon under the app ID")
         assertTrue(
-            AutoStart.linuxDesktopContent(listOf("/opt/xdm-app/bin/xdm-app"), null).contains("\nIcon=xdm-app\n"),
-            "a deb/rpm install keeps the xdm-app icon"
+            AutoStart.linuxDesktopContent(listOf("/opt/jdm/bin/JDM"), null).contains("\nIcon=jdm\n"),
+            "a deb/rpm install uses the jdm icon name"
         )
     }
 

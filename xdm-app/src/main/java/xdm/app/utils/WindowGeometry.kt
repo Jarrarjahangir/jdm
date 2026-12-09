@@ -185,7 +185,7 @@ object WindowGeometry {
     internal fun decode(input: DataInputStream): Map<String, SavedGeometry> {
         val version = input.readInt()
         if (version != VERSION) {
-            Logger.info("XDM", "Ignoring $FILE version $version")
+            Logger.info("JDM", "Ignoring $FILE version $version")
             return emptyMap()
         }
         val count = input.readInt()

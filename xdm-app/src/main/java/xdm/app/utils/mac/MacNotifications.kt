@@ -114,7 +114,7 @@ object MacNotifications {
         )
         val delegateMethod = FunctionDescriptor.ofVoid(ADDRESS, ADDRESS, ADDRESS, ADDRESS, ADDRESS)
         val delegateClass = ObjC.defineClass(
-            "XDMNotificationDelegate", mapOf(
+            "JDMNotificationDelegate", mapOf(
                 "userNotificationCenter:willPresentNotification:withCompletionHandler:" to
                         (ObjC.upcall(self, "willPresent", delegateMethod) to "v@:@@@?"),
                 "userNotificationCenter:didReceiveNotificationResponse:withCompletionHandler:" to

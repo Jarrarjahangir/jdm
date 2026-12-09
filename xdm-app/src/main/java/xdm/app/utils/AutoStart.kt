@@ -14,7 +14,7 @@ import java.io.File
  *  - macOS:   a LaunchAgent plist at ~/Library/LaunchAgents/<LABEL>.plist with RunAtLoad=true.
  *  - Linux:   an XDG autostart .desktop file at ~/.config/autostart/xdm-app.desktop.
  *  - Windows: a value under HKCU\Software\Microsoft\Windows\CurrentVersion\Run, created by the
- *             MSI (packaging/windows/xdm.wxs), not by the app: an app writing its own Run value at
+ *             installer, not by the app: an app writing its own Run value at
  *             startup is what antivirus heuristics flag. The toggle turns it on and off the way Task
  *             Manager does, through the value's flag under Explorer\StartupApproved\Run, so a
  *             Task Manager "Disable" shows up as off here and an MSI repair or upgrade, which
@@ -29,8 +29,8 @@ import java.io.File
  * by older versions, which lack that flag; on Windows nothing is written unless the user asks.
  */
 object AutoStart {
-    private const val LABEL = "app.xdm.autostart"
-    private const val APP_NAME = "Xtreme Download Manager"
+    private const val LABEL = "app.jdm.autostart"
+    private const val APP_NAME = "JDM"
 
     /** Relative to HKCU - [Win32Registry] works there and nowhere else. */
     private const val WIN_RUN_KEY = "Software\\Microsoft\\Windows\\CurrentVersion\\Run"
@@ -39,7 +39,7 @@ object AutoStart {
     private const val WIN_APPROVED_KEY = "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\StartupApproved\\Run"
 
     /** Must match the MSI's RegistryValue Name; also the name XDM 8 used. */
-    private const val WIN_VALUE_NAME = "XDM"
+    private const val WIN_VALUE_NAME = "JDM"
 
     private val os = detectOS()
 
@@ -166,7 +166,7 @@ $args
     // --- Linux -------------------------------------------------------------------------------
 
     private fun linuxDesktopFile() =
-        File(System.getProperty("user.home"), ".config/autostart/xdm-app.desktop")
+        File(System.getProperty("user.home"), ".config/autostart/jdm.desktop")
 
     /**
      * The XDG autostart entry. Inside a Flatpak the same file is written (home access reaches the
@@ -178,7 +178,7 @@ $args
 Type=Application
 Name=$APP_NAME
 Exec=${AppLauncher.desktopExec(cmd)}
-Icon=${flatpakId ?: AppLauncher.LAUNCHER_NAME}
+Icon=${flatpakId ?: "jdm"}
 Terminal=false
 X-GNOME-Autostart-enabled=true
 """

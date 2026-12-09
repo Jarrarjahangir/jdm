@@ -330,7 +330,7 @@ class AppConfig(private val configDir: String) : IAppConfig {
     companion object {
         /** Largest "Only detect videos larger than" choice in Settings, in MB. */
         const val MAX_MIN_VIDEO_SIZE_MB = 100L
-        const val CONFIG_FILE = "xdm-app.config"
+        const val CONFIG_FILE = "jdm.config"
         const val MIN_READ_TIMEOUT_SECONDS = 5
         const val MAX_READ_TIMEOUT_SECONDS = 600
         const val MAX_FOLDER_HISTORY = 10

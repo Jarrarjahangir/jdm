@@ -180,7 +180,7 @@ object RecordingSession {
                 "url" to url,
                 "tabUrl" to "$base/page/$tab",
                 "tabId" to tabId,
-                "tabTitle" to "XDM recording $tab",
+                "tabTitle" to "JDM recording $tab",
                 "mimeType" to mime,
                 "fileSize" to size,
                 "userAgent" to USER_AGENT,
@@ -225,7 +225,7 @@ object RecordingSession {
             "/batch", json(
                 "tabUrl" to "$base/page/batch",
                 // Its own title, so its batch folder doesn't collide with the first batch's.
-                "tabTitle" to if (merged) "XDM recording merged batch" else "XDM recording batch",
+                "tabTitle" to if (merged) "JDM recording merged batch" else "JDM recording batch",
                 "userAgent" to USER_AGENT,
                 "referer" to "$base/page/batch",
                 "groups" to RawJson("[{\"items\":[$items]}]"),

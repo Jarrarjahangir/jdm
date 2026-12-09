@@ -89,14 +89,16 @@ class DownloadRowPanel(val root: JPanel = JPanel()) {
         root.background = AppTheme.listBackground
         val p4 = JPanel(FlowLayout(FlowLayout.CENTER, 5.px, 5.px))
         p4.isOpaque = false
-        // A circle in the panel's background color. Painted here on a transparent panel: FlatLaf's
-        // `arc` fills the corners with the parent's flat background, a square over a painted row.
+        // A rounded square (the logo tile's shape) in the panel's background color. Painted here on a
+        // transparent panel: FlatLaf's `arc` fills the corners with the parent's flat background, a
+        // square over a painted row.
         val p3 = object : JPanel(BorderLayout()) {
             override fun paintComponent(g: Graphics) {
                 val g2 = g.create() as Graphics2D
                 g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON)
                 g2.color = background
-                g2.fillOval(0, 0, width, height)
+                val arc = (width * 0.46f).toInt()
+                g2.fillRoundRect(0, 0, width, height, arc, arc)
                 g2.dispose()
             }
         }

@@ -4,19 +4,18 @@
 const MAX_BATCH_ITEMS = 5000;
 
 /** Opened once, on first install (not on updates): the next steps after adding the extension. */
-const WELCOME_URL = "https://xtremedownloadmanager.com/extension/welcome/?utm_source=extension";
 
-/** The context menu entries that ask XDM to download a page's video; see App.setPageVideo. */
+/** The context menu entries that ask JDM to download a page's video; see App.setPageVideo. */
 const PAGE_VIDEO_MENU_IDS = ["page-video", "link-video"];
 
-/** Oldest XDM this extension is meant for; older ones get a warning in the popup. */
-const MIN_XDM_VERSION = "9.0.9";
-/** Where the popup's warning sends the user for a newer XDM. */
-const XDM_DOWNLOAD_URL = "https://xtremedownloadmanager.com/download/?utm_source=extension";
+/** Oldest JDM this extension is meant for; older ones get a warning in the popup. */
+const MIN_JDM_VERSION = "1.0.0";
+/** Where the popup's warning sends the user for a newer JDM. */
+const JDM_DOWNLOAD_URL = "https://github.com/Jarrarjahangir/jdm/releases";
 
 /**
- * Whether [version] (XDM's `appVersion`) is older than MIN_XDM_VERSION. XDM only sends it since
- * 9.0.9, so a missing one is older. Compares the dotted numbers; a `-suffix` is ignored.
+ * Whether [version] (JDM's `appVersion`) is older than MIN_JDM_VERSION. JDM only sends it since
+ * 1.0.0, so a missing one is older. Compares the dotted numbers; a `-suffix` is ignored.
  */
 function isOutdatedXdm(version) {
     if (!version) {
@@ -24,7 +23,7 @@ function isOutdatedXdm(version) {
     }
     const parts = v => v.replace(/^v/i, "").split("-")[0].split(".").map(n => parseInt(n, 10) || 0);
     const a = parts(version);
-    const b = parts(MIN_XDM_VERSION);
+    const b = parts(MIN_JDM_VERSION);
     for (let i = 0; i < Math.max(a.length, b.length); i++) {
         const d = (a[i] || 0) - (b[i] || 0);
         if (d !== 0) {
@@ -44,10 +43,10 @@ class App {
         this.requestWatcher = new RequestWatcher(this.onRequestDataReceived.bind(this), this.onDownloadCandidate.bind(this));
         this.userDisabled = false;
         this.appEnabled = false;
-        // XDM's version from its last reply; empty from an XDM older than 9.0.9.
+        // JDM's version from its last reply; empty from an JDM older than 1.0.0.
         this.xdmVersion = "";
-        // Whether that XDM takes a page address to download the video of (/page-video): the menu
-        // entries, the popup button and the shortcut offer it only then. An older XDM never says so.
+        // Whether that JDM takes a page address to download the video of (/page-video): the menu
+        // entries, the popup button and the shortcut offer it only then. An older JDM never says so.
         this.pageVideo = false;
         this.onTabUpdateCallback = this.onTabUpdate.bind(this);
         this.activeTabId = -1;
@@ -68,7 +67,7 @@ class App {
     }
 
     onMessage(msg) {
-        this.logger.log("message from XDM");
+        this.logger.log("message from JDM");
         this.logger.log(msg);
         this.appEnabled = msg.enabled === true;
         this.xdmVersion = typeof msg.appVersion === "string" ? msg.appVersion : "";
@@ -100,7 +99,7 @@ class App {
         this.logger.log("onRequestDataReceived");
         this.logger.log(data);
         if (data.download) {
-            // Already cancelled in the browser, so it goes to XDM regardless.
+            // Already cancelled in the browser, so it goes to JDM regardless.
             this.sendDownload(data);
             return;
         }
@@ -110,7 +109,7 @@ class App {
     /**
      * Firefox's stand-in for Chrome's onDeterminingFilename: called synchronously from the blocking
      * webRequest listener with a GET that would become a download. Returning true cancels it in the
-     * browser and hands it to XDM; on false it is left completely alone. Fills in what the downloads
+     * browser and hands it to JDM; on false it is left completely alone. Fills in what the downloads
      * API would have settled on in Chrome - name, size and type - from the response headers.
      */
     onDownloadCandidate(data, res) {
@@ -156,7 +155,7 @@ class App {
     }
 
     onTabUpdate(tabId, changeInfo, tab) {
-        // The user is browsing, so this is a good moment to notice XDM has been started. Cheap: the
+        // The user is browsing, so this is a good moment to notice JDM has been started. Cheap: the
         // connector ignores this outright while it is connected, and rate-limits it when it is not.
         this.connector.tryConnect("tab update");
         // A new document started loading in this tab - a reload, or a navigation to a different
@@ -167,17 +166,17 @@ class App {
             this.clearTabVideos(tabId, changeInfo.url || (tab && tab.url));
         }
         // Firefox drops a tab's own badge when it navigates, possibly after clearTabVideos repainted
-        // it: a reload keeps its videos in XDM, so paint them again once the page is in.
+        // it: a reload keeps its videos in JDM, so paint them again once the page is in.
         if (changeInfo.status === 'complete' && this.videosForTab(tabId + "").length > 0) {
             this.updateActionIcon();
         }
         if (!this.isMonitoringEnabled()) {
             return;
         }
-        // XDM names a detected video after the page it came from, so it needs the tab's title -
-        // which usually arrives after the media request. Only worth reporting when XDM actually has
+        // JDM names a detected video after the page it came from, so it needs the tab's title -
+        // which usually arrives after the media request. Only worth reporting when JDM actually has
         // something captured for this tab to rename. (This used to be gated on a `tabsWatcher` list
-        // XDM never sends, so no title ever reached it.)
+        // JDM never sends, so no title ever reached it.)
         if (changeInfo.title && this.videosForTab(tabId + "").length > 0) {
             this.logger.log("Tab changed: " + changeInfo.title + " => " + tab.url);
             try {
@@ -196,7 +195,7 @@ class App {
             return;
         }
         this.logger.log("Tab navigated, clearing detected videos for tab " + tabId);
-        // Drop them locally too, so the badge doesn't keep counting them until XDM's reply lands.
+        // Drop them locally too, so the badge doesn't keep counting them until JDM's reply lands.
         this.videoList = (this.videoList || []).filter(vid => vid.tabId != (tabId + ""));
         this.connector.postMessage("/clear-tab", {
             tabId: tabId + "",
@@ -210,11 +209,6 @@ class App {
             this.onTabUpdateCallback
         );
         chrome.runtime.onMessage.addListener(this.onPopupMessage.bind(this));
-        chrome.runtime.onInstalled.addListener((details) => {
-            if (details && details.reason === "install") {
-                chrome.tabs.create({ url: WELCOME_URL });
-            }
-        });
         this.requestWatcher.register();
         // The tab that is already active at startup never fires onActivated.
         chrome.tabs.query({ active: true, currentWindow: true }, tabs => {
@@ -309,7 +303,7 @@ class App {
                 counts.set(vid.tabId + "", (counts.get(vid.tabId + "") || 0) + 1);
             }
         }
-        // With no videos to count, "!" says the connected XDM is too old (the popup explains).
+        // With no videos to count, "!" says the connected JDM is too old (the popup explains).
         const outdated = this.connector.isConnected() === true && isOutdatedXdm(this.xdmVersion);
         chrome.browserAction.setBadgeText({ text: untabbed > 0 ? untabbed + "" : (outdated ? "!" : "") });
         this.badgedTabs.forEach(tabId => {
@@ -343,7 +337,7 @@ class App {
         }
     }
 
-    // Hands XDM the request the browser actually made - its own headers and the cookies it really
+    // Hands JDM the request the browser actually made - its own headers and the cookies it really
     // sent - together with the name, size and type its response announced.
     sendDownload(observed) {
         let data = {
@@ -359,7 +353,7 @@ class App {
             tabId: observed.tabId
         };
         // The link the browser was redirected from (a site's download link in front of a signed,
-        // short-lived file URL): XDM asks it again for a fresh URL when the one it has expires. It
+        // short-lived file URL): JDM asks it again for a fresh URL when the one it has expires. It
         // gets that host's own cookies, not the ones the file's host was sent.
         let sourceUrl = observed.sourceUrl;
         if (!sourceUrl) {
@@ -419,7 +413,7 @@ class App {
     onPopupMessage(request, sender, sendResponse) {
         this.logger.log(request.type);
         if (request.type === "stat") {
-            // Opening the popup is the clearest "is XDM there?" moment there is, so look before
+            // Opening the popup is the clearest "is JDM there?" moment there is, so look before
             // answering rather than reporting what the background page knew last.
             this.connector.tryConnect("popup opened").then(() => {
                 // Resolve the active tab fresh: onActivated does not fire for the tab that was
@@ -433,7 +427,7 @@ class App {
                         connected: this.connector.isConnected() === true,
                         outdated: this.connector.isConnected() === true && isOutdatedXdm(this.xdmVersion),
                         xdmVersion: this.xdmVersion,
-                        updateUrl: XDM_DOWNLOAD_URL,
+                        updateUrl: JDM_DOWNLOAD_URL,
                         list: this.videosForTab(tabId)
                     });
                 });
@@ -479,14 +473,14 @@ class App {
         }
     }
 
-    /** Whether [url] is a page address (http or https) that XDM can be asked to find a video on. */
+    /** Whether [url] is a page address (http or https) that JDM can be asked to find a video on. */
     isPageUrl(url) {
         return typeof url === "string" && /^https?:\/\/[^\s/]/i.test(url);
     }
 
     /**
-     * Shows or hides the "Download video from ..." menu entries as XDM's answer changes. They are
-     * created hidden (attachContextMenu) because XDM has not been asked yet when they are made.
+     * Shows or hides the "Download video from ..." menu entries as JDM's answer changes. They are
+     * created hidden (attachContextMenu) because JDM has not been asked yet when they are made.
      */
     setPageVideo(supported) {
         if (this.pageVideo === supported) {
@@ -499,21 +493,21 @@ class App {
     }
 
     /**
-     * "Download video from this page": hands XDM the page's address. XDM opens its Video download
+     * "Download video from this page": hands JDM the page's address. JDM opens its Video download
      * dialog on it and has yt-dlp read the page, which is how YouTube and the other sites whose
      * players do not offer a file to capture are downloaded. Nothing but the address is sent; the
      * dialog's own download uses yt-dlp's cookies, not the browser's. Returns whether it was sent.
      */
     sendPageVideo(url) {
         if (!this.pageVideo || !this.isPageUrl(url)) {
-            this.logger.log("Not sending a page to XDM: " + url);
+            this.logger.log("Not sending a page to JDM: " + url);
             return false;
         }
         this.connector.postMessage("/page-video", { url: url });
         return true;
     }
 
-    sendLinkToXDM(info, tab) {
+    sendLinkToJDM(info, tab) {
         let url = info.linkUrl;
         if (!this.isSupportedProtocol(url)) {
             url = info.srcUrl;
@@ -527,7 +521,7 @@ class App {
         this.triggerDownload(url, null, info.pageUrl, null, null);
     }
 
-    sendImageToXDM(info, tab) {
+    sendImageToJDM(info, tab) {
         let url = info.srcUrl;
         if (!this.isSupportedProtocol(url))
             url = info.linkUrl;
@@ -542,10 +536,10 @@ class App {
 
     onMenuClicked(info, tab) {
         if (info.menuItemId == "download-any-link") {
-            this.sendLinkToXDM(info, tab);
+            this.sendLinkToJDM(info, tab);
         }
         if (info.menuItemId == "download-image-link") {
-            this.sendImageToXDM(info, tab);
+            this.sendImageToJDM(info, tab);
         }
         if (info.menuItemId == "page-video") {
             this.sendPageVideo((tab && tab.url) || info.pageUrl);
@@ -564,40 +558,40 @@ class App {
     attachContextMenu() {
         browser.menus.create({
             id: 'download-any-link',
-            title: "Download with XDM",
+            title: "Download with JDM",
             contexts: ["link", "video", "audio", "all"]
         });
 
         browser.menus.create({
             id: 'download-image-link',
-            title: "Download Image with XDM",
+            title: "Download Image with JDM",
             contexts: ["image"]
         });
 
-        // Hidden until XDM says it takes them (setPageVideo).
+        // Hidden until JDM says it takes them (setPageVideo).
         browser.menus.create({
             id: 'page-video',
-            title: "Download video from this page with XDM",
+            title: "Download video from this page with JDM",
             contexts: ["page", "video", "frame"],
             visible: this.pageVideo
         });
 
         browser.menus.create({
             id: 'link-video',
-            title: "Download video from this link with XDM",
+            title: "Download video from this link with JDM",
             contexts: ["link"],
             visible: this.pageVideo
         });
 
         browser.menus.create({
             id: 'bulk-page',
-            title: "Download all with XDM…",
+            title: "Download all with JDM…",
             contexts: ["page"]
         });
 
         browser.menus.create({
             id: 'bulk-selection',
-            title: "Download selected links with XDM…",
+            title: "Download selected links with JDM…",
             contexts: ["selection"]
         });
 
@@ -647,7 +641,7 @@ class App {
     }
 
     /**
-     * Hands XDM the links chosen in the bulk picker as one list. None of them were requested by the
+     * Hands JDM the links chosen in the bulk picker as one list. None of them were requested by the
      * browser, so - as for the context menu - the cookies are looked up, from the tab's own cookie
      * store so that a private window or a container tab sends its own cookies.
      *
@@ -661,7 +655,7 @@ class App {
      */
     async sendBatch(request) {
         if (!this.connector.isConnected()) {
-            return { ok: false, notRunning: true, error: "XDM isn't running" };
+            return { ok: false, notRunning: true, error: "JDM isn't running" };
         }
         let items = Array.isArray(request.items) ? request.items : [];
         items = items.filter(item => item && this.isSupportedProtocol(item.url)).slice(0, MAX_BATCH_ITEMS);
@@ -704,7 +698,7 @@ class App {
         });
         // A failed post marks the connector disconnected, which is the one failure worth telling apart.
         if (!this.connector.isConnected()) {
-            return { ok: false, notRunning: true, error: "XDM isn't running" };
+            return { ok: false, notRunning: true, error: "JDM isn't running" };
         }
         return { ok: true, count: items.length };
     }

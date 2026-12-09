@@ -79,7 +79,7 @@ object UpdateChecker {
             })
         }.apply {
             isDaemon = true
-            name = "xdm-update-checker"
+            name = "jdm-update-checker"
         }.start()
     }
 
@@ -132,7 +132,7 @@ object UpdateChecker {
         try {
             // GitHub's API rejects requests without a User-Agent.
             val headers = mapOf(
-                "User-Agent" to listOf("XDM-Update-Checker"),
+                "User-Agent" to listOf("JDM-Update-Checker"),
                 "Accept" to listOf("application/vnd.github+json"),
             )
             return client.getResponse(url, headers, null, null).getOrThrow().use { response ->

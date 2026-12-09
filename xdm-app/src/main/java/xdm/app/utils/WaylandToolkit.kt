@@ -13,13 +13,13 @@ import java.io.File
  * `AppContext.init` calls it right after the config is read, ahead of the look-and-feel. Without
  * it XDM runs through XWayland as before.
  *
- * Precedence: an explicit `-Dawt.toolkit.name`, then the `XDM_WAYLAND` environment variable
+ * Precedence: an explicit `-Dawt.toolkit.name`, then the `JDM_WAYLAND` environment variable
  * (`1` / `0`, the way out when native Wayland breaks start-up and the setting can't be reached),
  * then the Advanced setting.
  *
  * JBR 25.0.4.1 presets `awt.toolkit.name=XToolkit` at JVM start (25.0.1 left it unset), so that
  * value is the runtime's default, not a choice: only another value counts as explicit. To force
- * X11, use the setting or `XDM_WAYLAND=0`.
+ * X11, use the setting or `JDM_WAYLAND=0`.
  */
 object WaylandToolkit {
 
@@ -36,7 +36,7 @@ object WaylandToolkit {
      */
     private const val APP_ID_PROPERTY = "awt.app.id"
     private val APP_ID: String get() = AppLauncher.flatpakId ?: AppLauncher.LAUNCHER_NAME
-    private const val ENV_OVERRIDE = "XDM_WAYLAND"
+    private const val ENV_OVERRIDE = "JDM_WAYLAND"
 
     /** True on a Linux Wayland session whose runtime has the Wayland toolkit, i.e. the setting can matter. */
     val isSupported: Boolean by lazy { detectOS() == OS.Linux && isWaylandSession() && runtimeHasToolkit() }

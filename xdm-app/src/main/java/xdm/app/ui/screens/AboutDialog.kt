@@ -28,12 +28,12 @@ class AboutDialog private constructor(owner: Window?) : JDialog(owner) {
         /** Opens About, or brings the open one forward. Owned by [parent]'s window while that is on screen. EDT only. */
         fun open(parent: Component?) = SingleWindows.show(AboutDialog::class) { AboutDialog(shownWindow(parent)) }
 
-        private const val GITHUB_REPO_URL = "https://github.com/subhra74/xdm"
+        private const val GITHUB_REPO_URL = "https://github.com/Jarrarjahangir/jdm"
     }
 
     init {
-        setSize(400.px, 380.px)
-        title = "About XDM"
+        setSize(460.px, 400.px)
+        title = "About JDM"
         if (owner == null) iconImages = windowIconImages
         defaultCloseOperation = DISPOSE_ON_CLOSE
         isResizable = false
@@ -53,17 +53,17 @@ class AboutDialog private constructor(owner: Window?) : JDialog(owner) {
         }
 
         val version = UpdateChecker.loadConfig()?.currentVersion ?: ""
-        val appName = JLabel("Xtreme Download Manager $version".trim()).apply {
+        val appName = JLabel("JDM $version".trim()).apply {
             font = font.deriveFont(Font.PLAIN, 16f.px)
             horizontalAlignment = SwingConstants.CENTER
         }
 
-        val copyright = JLabel("© 2013 - 2026 Subhra Das Gupta").apply {
+        val copyright = JLabel("Jarrar Download Manager  ·  © 2026 Jarrar Jahangir").apply {
             font = font.deriveFont(Font.PLAIN, 13f.px)
             horizontalAlignment = SwingConstants.CENTER
         }
 
-        val website = JLabel("xtremedownloadmanager.com").apply {
+        val website = JLabel("Built on Xtreme Download Manager, © 2013 - 2026 Subhra Das Gupta. GPL-3.0.").apply {
             horizontalAlignment = SwingConstants.CENTER
             foreground = UIManager.getColor("ProgressBar.foreground")
             cursor = Cursor.getPredefinedCursor(Cursor.HAND_CURSOR)

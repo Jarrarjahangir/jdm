@@ -4,7 +4,7 @@ name: Translations
 # the same placeholders as English, a LANGUAGE_NAME. A Weblate PR that passes can be merged as is.
 on:
   pull_request:
-    branches: [ "master" ]
+    branches: [ "main" ]
     paths:
       - "xdm-app/src/main/resources/lang/**"
       - "xdm-app/src/main/java/xdm/app/I8N.kt"
@@ -12,7 +12,7 @@ on:
       - "xdm-app/src/tools/LangIndex.java"
       - ".github/workflows/translations.yml"
   push:
-    branches: [ "master" ]
+    branches: [ "main" ]
     paths:
       - "xdm-app/src/main/resources/lang/**"
   workflow_dispatch:

@@ -1,11 +1,11 @@
 "use strict";
 
-/** Previews asked of XDM at once; matches the connection pool of its manifest client. */
+/** Previews asked of JDM at once; matches the connection pool of its manifest client. */
 const PREVIEW_CONCURRENCY = 5;
 const PREVIEWS_KEY = "showPreviews";
 
 /**
- * The toolbar popup: the videos XDM has detected in the active tab, and the monitoring and preview
+ * The toolbar popup: the videos JDM has detected in the active tab, and the monitoring and preview
  * toggles.
  *
  * Everything that comes from a web page (titles, sizes) is written with textContent, never
@@ -15,7 +15,7 @@ class VideoPopup {
     constructor() {
         this.items = [];
         this.showPreviews = true;
-        /** Preview loads by item id, so a redrawn list does not ask XDM again. */
+        /** Preview loads by item id, so a redrawn list does not ask JDM again. */
         this.loads = new Map();
         this.queue = [];
         this.running = 0;
@@ -55,7 +55,7 @@ class VideoPopup {
             });
         });
 
-        // XDM reads the page itself (yt-dlp): YouTube and other sites that have no file to capture.
+        // JDM reads the page itself (yt-dlp): YouTube and other sites that have no file to capture.
         document.getElementById('pageVideo').addEventListener('click', () => {
             chrome.runtime.sendMessage({ type: "page-video" });
             window.close();
@@ -84,16 +84,16 @@ class VideoPopup {
         document.getElementById("chk").checked = response.enabled === true;
         document.getElementById("pageVideo").hidden = response.pageVideo !== true;
 
-        // Connected to an XDM older than the extension expects: suggest updating it.
+        // Connected to an JDM older than the extension expects: suggest updating it.
         if (response.outdated) {
             if (response.xdmVersion) {
-                document.getElementById("outdatedVersion").textContent = "XDM " + response.xdmVersion;
+                document.getElementById("outdatedVersion").textContent = "JDM " + response.xdmVersion;
             }
             if (response.updateUrl) {
                 document.getElementById("outdatedLink").href = response.updateUrl;
             }
             document.getElementById("outdated").hidden = false;
-            // An older XDM has no previews to offer.
+            // An older JDM has no previews to offer.
             document.getElementById("previewsToggle").hidden = true;
         }
 
@@ -131,20 +131,20 @@ class VideoPopup {
             if (item.subtitle) {
                 row.querySelector('.thumb').classList.add('subtitle');
             }
-            // XDM has this stream's playlist text from the page: it downloads even where the site
+            // JDM has this stream's playlist text from the page: it downloads even where the site
             // allows the playlist link only once. A tick on the thumbnail (CSS, so a preview keeps it).
             if (item.playlistCaptured) {
                 const thumb = row.querySelector('.thumb');
                 thumb.classList.add('captured');
                 thumb.title = item.playlistHint || "";
             }
-            // XDM's translated "Subtitle" (or another kind), before the format badge.
+            // JDM's translated "Subtitle" (or another kind), before the format badge.
             if (item.badge) {
                 const kind = row.querySelector('.kind-badge');
                 kind.textContent = item.badge;
                 kind.hidden = false;
             }
-            // Only single MP4 files are previewable (XDM decides); never HLS or segmented DASH.
+            // Only single MP4 files are previewable (JDM decides); never HLS or segmented DASH.
             if (item.previewable && this.showPreviews) {
                 this.preview(item.id, row.querySelector('.thumb'));
             }
@@ -155,7 +155,7 @@ class VideoPopup {
     /**
      * The video's first keyframe in place of the icon (FramePreviews), so captures on a page with
      * many videos can be told apart. A preview kept from earlier is shown straight away; others are
-     * asked of XDM, [PREVIEW_CONCURRENCY] at a time.
+     * asked of JDM, [PREVIEW_CONCURRENCY] at a time.
      */
     preview(id, thumb) {
         thumb.classList.add('loading');
@@ -208,7 +208,7 @@ class VideoPopup {
     }
 
     /**
-     * XDM describes a capture as something like "[mp4] 1.4 MB". Split the container off so it can
+     * JDM describes a capture as something like "[mp4] 1.4 MB". Split the container off so it can
      * be shown as a badge - with several captures of the same page, the format and size are the
      * only things that tell them apart. Anything that doesn't match is shown as-is.
      */

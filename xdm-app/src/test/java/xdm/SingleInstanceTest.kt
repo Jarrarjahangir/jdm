@@ -94,7 +94,7 @@ class SingleInstanceTest {
         assertEquals(BrowserIntegration.Acquired.Primary, BrowserIntegration.acquire(emptyArray(), port))
         BrowserIntegration.serve()
 
-        val outcome = BrowserIntegration.acquire(arrayOf("xdm-app://launch"), port)
+        val outcome = BrowserIntegration.acquire(arrayOf("jdm://launch"), port)
 
         assertEquals(BrowserIntegration.Acquired.AnotherInstance, outcome)
         assertEquals(1, shown.get(), "the running instance should have been asked to show itself")

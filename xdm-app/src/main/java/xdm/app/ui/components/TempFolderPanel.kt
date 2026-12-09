@@ -179,7 +179,7 @@ class TempFolderPanel(
         val usable = path.isNotEmpty() &&
             runCatching { (dir.isDirectory || dir.mkdirs()) && dir.canWrite() }.getOrDefault(false)
         if (!usable) {
-            Logger.error("XDM", "Temp folder is not usable: $dir")
+            Logger.error("JDM", "Temp folder is not usable: $dir")
             txtError.text = text("TF_ERR_FOLDER")
             txtError.isVisible = true
             relayout()

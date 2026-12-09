@@ -29,7 +29,7 @@ import java.util.concurrent.ConcurrentHashMap
 
 object BrowserIntegration {
     /** The port the extension talks to, and the process-wide lock on "being XDM" (see [acquire]). */
-    const val PORT = 8597
+    const val PORT = 8697
 
     private const val LOOPBACK = "127.0.0.1"
 

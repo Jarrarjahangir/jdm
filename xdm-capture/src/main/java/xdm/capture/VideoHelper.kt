@@ -305,7 +305,7 @@ object VideoHelper {
     private fun isExcludedHttpVideo(url: String, contentType: String?): Boolean =
         (StringUtils.containsIgnoreCase(url, "http://127.0.0.1:9614") || StringUtils.containsIgnoreCase(
             url,
-            "http://127.0.0.1:8597"
+            "http://127.0.0.1:8697"
         ) || StringUtils.containsIgnoreCase(url, "fbcdn") || StringUtils.containsIgnoreCase(
             url,
             "abst"

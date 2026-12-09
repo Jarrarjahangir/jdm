@@ -627,7 +627,7 @@ class AddTorrentDialog(near: Window?, initial: String?) : JFrame() {
         val folder = picker.targetFolder
         val free = VolumeHints.spaceOf(folder)?.free ?: return true
         if (free >= needed) return true
-        Logger.error("XDM", "Torrent not added: $folder has $free bytes free, selected files need $needed")
+        Logger.error("JDM", "Torrent not added: $folder has $free bytes free, selected files need $needed")
         fun size(bytes: Long) = FormatHelper.formatSize(bytes.toDouble())
         val message = text("MSG_TARGET_SPACE_LOW").replace("%folder%", folder)
             .replace("%free%", size(free)).replace("%needed%", size(needed)) + "\n" + text("TORRENT_SPACE_HINT")

@@ -1,9 +1,9 @@
 window.onload = function () {
     document.getElementById("OpenLink").addEventListener('click', function () {
-        window.open("xdm-app://launch");
+        window.open("jdm://launch");
         window.close();
     });
-    // Asking for state makes the background script look for XDM again. If it is up by now - the
+    // Asking for state makes the background script look for JDM again. If it is up by now - the
     // usual case: the user started it and came straight back here - switch this page over to
     // saying so, rather than leaving a stale "not running" behind (in a warning colour, no less).
     chrome.runtime.sendMessage({ type: "stat" }, function (response) {
@@ -11,9 +11,9 @@ window.onload = function () {
             return;
         }
         document.getElementById("notice").className = "notice ok";
-        document.getElementById("status").textContent = "Connected to XDM";
+        document.getElementById("status").textContent = "Connected to JDM";
         document.getElementById("detail").textContent =
-            "Click the XDM icon again to see what has been detected on this page.";
+            "Click the JDM icon again to see what has been detected on this page.";
         document.getElementById("versionHint").hidden = true;
         document.getElementById("actions").hidden = true;
     });

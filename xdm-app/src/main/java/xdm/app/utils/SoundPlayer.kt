@@ -37,11 +37,11 @@ object SoundPlayer {
     fun play(sound: Sound, customFile: String = "") {
         thread(isDaemon = true, name = "play-sound") {
             val played = customFile.isNotBlank() && runCatching { play(File(customFile).inputStream()) }
-                .onFailure { Logger.error("XDM", "Can't play $customFile, using the default sound", it) }
+                .onFailure { Logger.error("JDM", "Can't play $customFile, using the default sound", it) }
                 .isSuccess
             if (!played) {
                 runCatching { SoundPlayer::class.java.getResourceAsStream(sound.resource)?.let(::play) }
-                    .onFailure { Logger.error("XDM", "Can't play ${sound.resource}", it) }
+                    .onFailure { Logger.error("JDM", "Can't play ${sound.resource}", it) }
             }
         }
     }

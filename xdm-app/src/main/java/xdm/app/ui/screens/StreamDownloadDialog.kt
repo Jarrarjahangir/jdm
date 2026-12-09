@@ -324,7 +324,7 @@ class StreamDownloadDialog(private val near: Window?) : JFrame() {
                 if (gen != generation || !isDisplayable) return@invokeLater
                 btnLoad.isEnabled = true
                 result.onSuccess { show(it) }.onFailure {
-                    Logger.info("XDM", "Stream download: could not load $url: ${it.message}")
+                    Logger.info("JDM", "Stream download: could not load $url: ${it.message}")
                     lblStatus.text = text("SD_ERR_LOAD").format(it.message ?: it.javaClass.simpleName)
                 }
             }

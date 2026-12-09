@@ -35,7 +35,7 @@ class OkToolHttp : ToolHttp, AutoCloseable {
 
     override fun get(url: String, accept: String): ToolHttp.Response {
         // GitHub's API rejects requests without a User-Agent.
-        val headers = mapOf("User-Agent" to listOf("XDM-Video-Download"), "Accept" to listOf(accept))
+        val headers = mapOf("User-Agent" to listOf("JDM-Video-Download"), "Accept" to listOf(accept))
         val r = client.getResponse(url, headers, null, null).getOrThrow()
         return ToolHttp.Response(r.statusCode, r.contentLength, object : java.io.FilterInputStream(r.inputStream) {
             override fun close() = r.close()

@@ -4,7 +4,7 @@
  * Runs in the page's own JavaScript world, in every frame, from document_start (registered by
  * app.js together with hls-relay.js). Players load HLS playlists with fetch() or XMLHttpRequest, and
  * webRequest never shows the extension a response body. Some CDNs sign a playlist link for a single
- * request, so when XDM fetches it again it gets a 403 and never learns the resolutions a master
+ * request, so when JDM fetches it again it gets a 403 and never learns the resolutions a master
  * playlist lists. This hands the text the player received to hls-relay.js, which forwards it to the
  * background, where it goes along with the /media message for the same URL.
  *
@@ -13,7 +13,7 @@
  * - at most MAX_CHARS of it, and only text that starts with #EXTM3U is passed on;
  * - fetch: a clone of the response is read, so the page's own body is untouched, and the page gets
  *   the very promise the browser returned; XHR: the text it has already received, after "load".
- * Requests made from workers are not seen; for those XDM fetches the playlist itself, as before.
+ * Requests made from workers are not seen; for those JDM fetches the playlist itself, as before.
  */
 (() => {
     const FLAG = "__xdmHlsHook";

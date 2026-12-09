@@ -4,7 +4,7 @@
  * The extension's half of hls-hook.js: runs in the content-script world of every frame and passes
  * the playlist text the page script found on to the background (RequestWatcher.onPlaylistBody).
  * The page itself can raise the same event, so the background only uses a body for a URL it saw
- * this tab request, and only as text for XDM to parse.
+ * this tab request, and only as text for JDM to parse.
  */
 (() => {
     if (globalThis.__xdmHlsRelay) {

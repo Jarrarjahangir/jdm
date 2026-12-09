@@ -1,15 +1,15 @@
 "use strict";
 
 /**
- * Keyframe previews for captured MP4 files. XDM reads the file's first keyframe (`/preview`, one
+ * Keyframe previews for captured MP4 files. JDM reads the file's first keyframe (`/preview`, one
  * range request at a time, with the headers it captured) and the popup decodes it here with
  * WebCodecs into a small JPEG. They are kept per item in storage.session, so reopening the popup
- * shows them without asking XDM again.
+ * shows them without asking JDM again.
  *
- * The request goes straight to XDM rather than through the background connector: a slow or failed
- * preview must not look like XDM going away.
+ * The request goes straight to JDM rather than through the background connector: a slow or failed
+ * preview must not look like JDM going away.
  */
-const PREVIEW_URL = "http://127.0.0.1:8597/preview";
+const PREVIEW_URL = "http://127.0.0.1:8697/preview";
 const PREVIEW_TIMEOUT_MS = 20000;
 const PREVIEW_WIDTH = 160;
 
@@ -29,7 +29,7 @@ class FramePreviews {
         }
     }
 
-    /** Asks XDM for keyframes of item [id] and decodes them; resolves to JPEG data URLs in time order. */
+    /** Asks JDM for keyframes of item [id] and decodes them; resolves to JPEG data URLs in time order. */
     static async load(id) {
         const res = await fetch(PREVIEW_URL, {
             method: "POST",
@@ -37,7 +37,7 @@ class FramePreviews {
             signal: AbortSignal.timeout(PREVIEW_TIMEOUT_MS)
         });
         if (!res.ok) {
-            throw new Error("XDM answered " + res.status);
+            throw new Error("JDM answered " + res.status);
         }
         const reply = await res.json();
         if (reply.error) {

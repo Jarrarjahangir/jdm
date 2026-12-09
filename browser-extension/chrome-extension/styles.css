@@ -208,7 +208,7 @@ body {
     transform: scale(1.08);
 }
 
-/* XDM has the stream's playlist text from the page: a tick in the corner. A pseudo-element, so a
+/* JDM has the stream's playlist text from the page: a tick in the corner. A pseudo-element, so a
    preview replacing the thumbnail's content keeps it. */
 .thumb.captured::after {
     content: "";
@@ -228,7 +228,7 @@ body {
     background: #000;
 }
 
-/* A preview on its way from XDM. */
+/* A preview on its way from JDM. */
 .thumb.loading .play-badge {
     animation: preview-pulse 0.9s ease-in-out infinite alternate;
 }
@@ -502,7 +502,7 @@ body {
     font-weight: 600;
 }
 
-/* Popup: XDM is older than the extension expects. */
+/* Popup: JDM is older than the extension expects. */
 .update-banner {
     padding: 10px 12px 0;
 }
@@ -515,7 +515,7 @@ body {
     display: none;
 }
 
-/* XDM not running is a state to act on, not a failure - amber, not red. */
+/* JDM not running is a state to act on, not a failure - amber, not red. */
 .notice.warn {
     border-left-color: var(--warn-border);
     background: var(--warn-bg);

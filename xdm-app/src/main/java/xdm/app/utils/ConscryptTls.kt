@@ -19,15 +19,15 @@ object ConscryptTls {
     fun install(): Boolean {
         return try {
             if (!Conscrypt.isAvailable()) {
-                Logger.info("XDM", "Conscrypt native library not available")
+                Logger.info("JDM", "Conscrypt native library not available")
                 return false
             }
             CryptoProviders.preferred = Conscrypt.newProvider()
             val v = Conscrypt.version()
-            Logger.info("XDM", "Using Conscrypt ${v.major()}.${v.minor()}.${v.patch()} for TLS and digests")
+            Logger.info("JDM", "Using Conscrypt ${v.major()}.${v.minor()}.${v.patch()} for TLS and digests")
             true
         } catch (e: Throwable) {
-            Logger.error("XDM", "Could not install Conscrypt", e)
+            Logger.error("JDM", "Could not install Conscrypt", e)
             false
         }
     }

@@ -38,7 +38,7 @@ object AppExit {
         }, "torrent-exit-ui").start()
     }
 
-    private fun closingWindow() = JFrame("XDM").apply {
+    private fun closingWindow() = JFrame("JDM").apply {
         iconImages = windowIconImages
         defaultCloseOperation = JFrame.DO_NOTHING_ON_CLOSE
         isResizable = false

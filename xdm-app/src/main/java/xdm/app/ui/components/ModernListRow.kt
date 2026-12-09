@@ -50,7 +50,7 @@ class ModernListRow(
             if (vr == viewRow && viewRow != -1) {
                 val ent = model.getValueAt(r, 0) as DbRecord?
                 if (ent != null) {
-                    Logger.info("XDM", "state $ent")
+                    Logger.info("JDM", "state $ent")
                     updateLabelText(ent, table.isRowSelected(vr))
                 }
             }

@@ -202,7 +202,7 @@ class AppInstance : IAppInstance {
 
     /**
      * On macOS a second launch does not start a second process: LaunchServices activates the
-     * running app and delivers `xdm-app://...` as an Apple event, so the argv/`/show` handover the
+     * running app and delivers `jdm://...` as an Apple event, so the argv/`/show` handover the
      * other platforms use never happens. Both events mean the same thing here - show the window -
      * except a `magnet:` link or a .torrent file (also how the first launch gets them), which open
      * Add torrent.
@@ -247,7 +247,7 @@ class AppInstance : IAppInstance {
     override fun showFatalError(message: String) {
         val show = Runnable {
             // Truly ownerless, so it has a taskbar button on Windows: with no main window yet, nothing else shows.
-            JOptionPane(message, JOptionPane.ERROR_MESSAGE).createDialog("XDM").apply {
+            JOptionPane(message, JOptionPane.ERROR_MESSAGE).createDialog("JDM").apply {
                 runCatching { iconImages = windowIconImages }
                 isVisible = true
                 dispose()
@@ -514,7 +514,7 @@ class AppInstance : IAppInstance {
     private fun showRefreshWindowInternal(id: Long) {
         // Refreshing rewrites an HTTP task's link; there is nothing to refresh without one.
         if (AppContext.taskInfoDB.getHttpTask(id) == null) {
-            MessageBox.show(appWindow, "XDM", text("ERR_NO_REFRESH"))
+            MessageBox.show(appWindow, "JDM", text("ERR_NO_REFRESH"))
             return
         }
         // Null when the download carries no origin or Referer: the dialog then offers only the

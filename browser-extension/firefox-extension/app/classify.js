@@ -71,7 +71,7 @@ export function extensionOf(url) {
     }
 }
 
-/** A filename for the picker and for XDM: the page's download="" hint, else the URL's last segment. */
+/** A filename for the picker and for JDM: the page's download="" hint, else the URL's last segment. */
 export function fileNameOf(url, hint) {
     if (hint && hint.trim()) {
         return hint.trim();
@@ -128,7 +128,7 @@ export function classify(item) {
     let host = "";
     try {
         const u = new URL(item.url);
-        // XDM can only fetch over the network: blob: and data: URLs exist only inside the page.
+        // JDM can only fetch over the network: blob: and data: URLs exist only inside the page.
         if (u.protocol !== "http:" && u.protocol !== "https:") {
             return null;
         }

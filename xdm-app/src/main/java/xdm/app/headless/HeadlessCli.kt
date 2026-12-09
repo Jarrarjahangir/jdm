@@ -94,7 +94,7 @@ object HeadlessCli {
                 is ParsedArgs.Run -> parsed.options
             }
         } catch (e: CliUsageException) {
-            err.println("xdm-app: ${e.message}")
+            err.println("jdm: ${e.message}")
             err.println("Try 'xdm-app --headless --help' for more information.")
             return EXIT_USAGE
         }
@@ -102,7 +102,7 @@ object HeadlessCli {
 
         val targetFolder = if (options.listFormats || options.checkTrackers) null else File(options.outputDir).absoluteFile.also {
             if (!it.isDirectory && !it.mkdirs()) {
-                err.println("xdm-app: cannot create folder ${it.path}")
+                err.println("jdm: cannot create folder ${it.path}")
                 return EXIT_FAILED
             }
         }
@@ -479,7 +479,7 @@ object HeadlessCli {
                     folder.rename(part.name, finalName, replace = exists && o.overwrite)
                     CommitResult.Success(fileName = finalName, outputDir = folder.location)
                 } catch (e: Exception) {
-                    Logger.error("XDM", "Unable to publish $part as $finalName", e)
+                    Logger.error("JDM", "Unable to publish $part as $finalName", e)
                     CommitResult.Failed(DownloadError.OutputWriteError)
                 }
             }
