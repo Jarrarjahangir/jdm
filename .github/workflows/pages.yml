@@ -1,0 +1,53 @@
+name: Pages
+
+# Publishes subhra74.github.io/xdm/: the docs/ folder built with Jekyll (as the old "master /docs"
+# setting did). Translations are done on Weblate (TRANSLATING.md); /xdm/translate/ is a static
+# redirect there (docs/translate/index.html).
+#
+# Needs Settings -> Pages -> Source: "GitHub Actions" (docs/i18n.md).
+on:
+  push:
+    branches: [ "master" ]
+    paths:
+      - "docs/**"
+      - ".github/workflows/pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# One deploy at a time; a newer push replaces a queued one, but a running deploy finishes.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/configure-pages@v5
+
+      # Builds docs/ exactly as branch Pages did (why-a-download-manager.md -> .html).
+      - uses: actions/jekyll-build-pages@v1
+        with:
+          source: ./docs
+          destination: ./_site
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
